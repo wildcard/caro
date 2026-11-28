@@ -1,3 +1,3 @@
-last_run: 2026-11-27
+last_run: 2026-11-28
 highest_issue_seen: 1792
-triaged: 1792
+triaged: none (no new issues)
