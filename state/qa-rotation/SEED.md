@@ -420,3 +420,12 @@ The 2026-11-28 run read this state with `bin/routine-status state get`, chose it
 - **Not new:** the stub failures are #1269 (#1760 and #1792 are related open issues).
 - **Flakes:** FLAKE-001 was not triggered.
 
+## Added after seeding: #1795 (2026-11-29)
+
+The 2026-11-29 run read this state with `bin/routine-status state get`, chose its Slot C surface from it, and wrote only its own rows on the branch `claude/peaceful-hopper-dsiq3h`; it could not push to `automation/routine-status`. Folded on the same day with the rules above:
+
+- **Session log:** its entry goes on top with a note.
+- **Its rows win:** a smoke row for 2026-11-29; surface 34 (executor timeout, guard hooks, loop budget) goes from never tested to PASS, per the run's own tests.
+- **No new issue.** The stub failures are #1269 (re-confirmed 11-29; #1760 and #1792 are related). Its observation of the static matcher giving a wrong command at confidence 1.0 is the same class as #1662.
+- **Flakes:** FLAKE-001 was not triggered.
+
