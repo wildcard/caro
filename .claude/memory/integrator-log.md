@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-11-28 (23:00 PT fire) — guard adapters re-validated; backlog unchanged; no new PR
+
+- **Validated:** ✓ VERIFIED against published `caro 1.5.0` (`cargo search caro` → 1.5.0; binary `caro 1.5.0 ( crates.io)`). These were the oldest rows (2026-11-24). PASS: `caro guard --mode enforce --harness codex` (`rm -rf /` → `permissionDecision: deny`, critical risk; `ls -la` → no output, exit 0). PASS: `--harness grok` (camelCase `toolName`/`toolInput` payload → deny). PASS: `--harness opencode` (`{"command":"rm -rf /"}` → `verdict: deny`, exit 2; `{"command":"ls"}` → `verdict: none`, exit 0). Note: a Claude-shaped payload to `--harness opencode` returns `verdict: ask`, exit 3. That is correct, because the opencode plugin sends `{"command": ...}`. FAIL (P1, tracked): `sleep 12 | caro --dry-run -p "list files"` printed nothing in 8 s (exit 142). This is #1723.
+- **Shipped:** no new PR. Nothing merged to `main` since 2026-11-02. #1754 (fix for #1723) and #1758 are `MERGEABLE`/`UNSTABLE` (#1758 fails only `Security Audit`, which is outside this docs-only diff). #1738 and #1722 are `MERGEABLE`/`CLEAN`. #1719, #1713 and #1708 are `CONFLICTING`. Rule 6a applies. This entry and the matrix update are pushed to #1758.
+- **Filed:** none. Warp Agent CLI and Tabnine CLI are matrix rows only, because no surface is confirmed yet.
+- **Discovered:** one web query. Two tools were not in the matrix: Warp Agent CLI and Tabnine CLI (launched 2026-01-26). Both are added as ⏳ rows. Other results repeat known rows: Kilo CLI, Cline CLI 2.0, Antigravity CLI (#1439), Copilot CLI (#1623).
+- **Next pass should:** check if #1754 / #1738 / #1722 / #1758 merged. This is the eleventh night in a row with no PR because the merge backlog is stuck. Otherwise the oldest rows are the `caro-shell` skill and marketing rows (2026-11-26).
+
+---
+
 ## 2026-11-27 (23:00 PT fire) — Candle CPU, `caro guard` and integrations page re-validated; backlog unchanged; no new PR
 
 - **Validated:** ✓ VERIFIED against published `caro 1.5.0` (`cargo search caro` → 1.5.0; binary `caro 1.5.0 ( crates.io)`). These were the oldest rows (2026-11-23). PASS: Candle CPU (`caro --dry-run -p "show disk usage" </dev/null` → `df -h`, exit 0). PASS: `caro guard --mode enforce` (`rm -rf /` → `permissionDecision: deny`, critical risk; `ls -la` → no output, exit 0). PASS: live `https://caro.sh/integrations` → 200, with the `remote-backends` config-error copy and `--model-name`. FAIL (P1, tracked): `sleep 12 | caro --dry-run -p "list files"` printed nothing in 8 s (exit 142). This is #1723.
