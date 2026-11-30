@@ -19,6 +19,24 @@ use tracing::{debug, info, warn};
 #[cfg(feature = "knowledge")]
 use crate::knowledge::{default_knowledge_path, KnowledgeIndex};
 
+/// Default wall-clock budget for one generation: enough for 2 iterations.
+const DEFAULT_AGENT_TIMEOUT: Duration = Duration::from_secs(15);
+
+/// Resolve the agent budget from the `CARO_AGENT_TIMEOUT_SECS` value.
+///
+/// The budget includes the lazy model load in the first backend call, so a
+/// cold CPU-only run of a 1B model can spend half of the 15 s default before
+/// the first answer returns. Repair is then skipped, and the result depends
+/// on wall-clock speed. Slow hosts (the nightly Extended Tests job) raise the
+/// budget here. A missing, empty, zero or non-numeric value keeps the default.
+fn agent_timeout(value: Option<&str>) -> Duration {
+    value
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .filter(|secs| *secs > 0)
+        .map(Duration::from_secs)
+        .unwrap_or(DEFAULT_AGENT_TIMEOUT)
+}
+
 /// Agent loop for iterative command refinement
 pub struct AgentLoop {
     backend: Arc<dyn CommandGenerator>,
@@ -75,8 +93,8 @@ impl AgentLoop {
             context,
             directory_context,
             _max_iterations: 2,
-            timeout: Duration::from_secs(15), // Allow enough time for 2 iterations
-            confidence_threshold: 0.8,        // Default: refine if confidence < 80%
+            timeout: agent_timeout(std::env::var("CARO_AGENT_TIMEOUT_SECS").ok().as_deref()),
+            confidence_threshold: 0.8, // Default: refine if confidence < 80%
             advisor: None,
             #[cfg(feature = "knowledge")]
             knowledge_index: None,
@@ -91,6 +109,14 @@ impl AgentLoop {
     /// if the advisor is unavailable, opts out, or produces an unsafe command.
     pub fn with_advisor(mut self, advisor: Arc<dyn CommandGenerator>) -> Self {
         self.advisor = Some(advisor);
+        self
+    }
+
+    /// Set the wall-clock budget for one generation (initial + repair or
+    /// refinement). Repair and refinement run only while less than half of
+    /// it is spent.
+    pub fn with_timeout(mut self, timeout: Duration) -> Self {
+        self.timeout = timeout;
         self
     }
 
@@ -1223,5 +1249,95 @@ mod tests {
         assert!(called.load(Ordering::SeqCst), "advisor was consulted");
         assert_ne!(result.command, "rm -rf /", "unsafe advice must be rejected");
         assert_eq!(result.command, "ls", "safe local result kept");
+    }
+
+    // ---- Time budget for repair (flaky e2e_yaml_output_format) ----
+
+    #[test]
+    fn agent_timeout_defaults_and_overrides() {
+        assert_eq!(agent_timeout(None), DEFAULT_AGENT_TIMEOUT);
+        assert_eq!(agent_timeout(Some("")), DEFAULT_AGENT_TIMEOUT);
+        assert_eq!(agent_timeout(Some("0")), DEFAULT_AGENT_TIMEOUT);
+        assert_eq!(agent_timeout(Some("abc")), DEFAULT_AGENT_TIMEOUT);
+        assert_eq!(agent_timeout(Some(" 120 ")), Duration::from_secs(120));
+    }
+
+    /// First call is slow and returns a command the validator rejects
+    /// (`show` is not a tool); every later call returns a valid repair.
+    struct SlowInvalidThenValid {
+        calls: std::sync::atomic::AtomicUsize,
+        first_call_delay: Duration,
+    }
+
+    #[async_trait]
+    impl CommandGenerator for SlowInvalidThenValid {
+        async fn generate_command(
+            &self,
+            _request: &CommandRequest,
+        ) -> Result<GeneratedCommand, GeneratorError> {
+            if self.calls.fetch_add(1, Ordering::SeqCst) == 0 {
+                tokio::time::sleep(self.first_call_delay).await;
+                return Ok(mock_command("show system info", 0.9));
+            }
+            Ok(mock_command("ls -la", 0.9))
+        }
+
+        async fn is_available(&self) -> bool {
+            true
+        }
+
+        fn backend_info(&self) -> BackendInfo {
+            BackendInfo {
+                backend_type: BackendType::Mock,
+                model_name: "slow-mock".to_string(),
+                supports_streaming: false,
+                max_tokens: 100,
+                typical_latency_ms: 1,
+                memory_usage_mb: 0,
+                version: "test".to_string(),
+            }
+        }
+
+        async fn shutdown(&self) -> Result<(), GeneratorError> {
+            Ok(())
+        }
+    }
+
+    fn slow_agent(timeout: Duration) -> AgentLoop {
+        let backend = SlowInvalidThenValid {
+            calls: std::sync::atomic::AtomicUsize::new(0),
+            first_call_delay: Duration::from_millis(120),
+        };
+        AgentLoop::new(
+            Arc::new(backend),
+            ExecutionContext::detect(),
+            CapabilityProfile::ubuntu(),
+        )
+        .with_static_matcher(false)
+        .with_timeout(timeout)
+    }
+
+    #[tokio::test]
+    async fn slow_first_answer_skips_repair_when_budget_is_spent() {
+        // 120 ms > half of 200 ms: the loop gives up without repair. This is
+        // the nightly TinyLlama failure ("Timeout approaching, skipping repair").
+        let result = slow_agent(Duration::from_millis(200))
+            .generate_command("show system info")
+            .await;
+        assert!(
+            matches!(result, Err(GeneratorError::ValidationFailed { .. })),
+            "expected ValidationFailed, got {:?}",
+            result
+        );
+    }
+
+    #[tokio::test]
+    async fn slow_first_answer_is_repaired_with_a_larger_budget() {
+        // Same slow backend, but the budget leaves time for repair.
+        let result = slow_agent(Duration::from_secs(30))
+            .generate_command("show system info")
+            .await
+            .expect("repair should run and succeed");
+        assert_eq!(result.command, "ls -la");
     }
 }
