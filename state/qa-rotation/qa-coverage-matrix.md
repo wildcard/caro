@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-11-29
+**Last updated**: 2026-11-30
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -89,6 +89,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-11-27 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; no merges since 11-02, Slot B skipped |
 | 2026-11-28 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; model downloaded (FLAKE-001 did not recur); no merges since 11-02 |
 | 2026-11-29 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; model downloaded (FLAKE-001 did not recur); no merges since 11-02 |
+| 2026-11-30 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS (static) | Static matcher `ls -la`; a follow-up prompt exposed the path and count drop (#1797); the model download worked |
 
 ---
 
@@ -99,7 +100,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | # | Surface | Domain | Last tested | Result | Linked issue(s) |
 |---|---------|--------|-------------|--------|-----------------|
 | 1 | CLI smoke (build, --version, --help, doctor) | cli | 2026-10-11 | PASS | — |
-| 2 | `caro -p "..." --dry-run` command generation | cli | 2026-10-28 | PASS | — |
+| 2 | `caro -p "..." --dry-run` command generation | cli | 2026-11-30 | FAIL (the static matcher drops the path and count for one pattern; non-static prompts hit the CPU stub) | [#1797](https://github.com/wildcard/caro/issues/1797); [#1269](https://github.com/wildcard/caro/issues/1269) |
 | 3 | Telemetry consent persistence across invocations | cli | 2026-10-11 | PASS | — |
 | 4 | `caro shell-init bash/zsh/fish` | shell-integration | 2026-05-07 | PASS | — |
 | 5 | `caro init` setup wizard (--minimal, --force) | cli | 2026-05-07 | PASS | — |
@@ -107,11 +108,11 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 7 | Safety CVE patterns (ruleset load, shell filters) | safety | 2026-10-08 | PASS | — |
 | 8 | Full library test suite (cargo test --lib) | cli | 2026-09-07 | PASS | — |
 | 9 | CaroML: `caro new / check / list / jobs` | cli | 2026-05-07 | PASS | — |
-| 10 | `caro ai --once` scripted conversational mode | ai | 2026-11-21 | FAIL | #1269 (CPU stub; #1673, #1735, #1760 and #1763 are its duplicates), #1272, #1408 (open) |
+| 10 | `caro ai --once` scripted conversational mode | ai | 2026-11-30 | FAIL | #1269 (CPU stub; #1673, #1735, #1760 and #1763 are its duplicates), #1272, #1408 (open) |
 | 11 | `caro ai --continue-session` shell widget | ai | 2026-10-19 | FAIL | #1269 (CPU stub, as surface 10, when a prompt is passed). With no prompt, the `?` widget cannot take a request (#1671) |
 | 12 | `caro assess` system assessment | cli | N/A | N/A | (cmd disabled/commented-out since v1.1.0-beta.1; excluded from Slot C selection. The README claimed it until #1680 fixed #1677 on 2026-10-19) |
 | 13 | `caro suggest` command suggestions | cli | 2026-09-27 | PASS | — |
-| 14 | `caro config get/set/show/reset` | cli | 2026-11-23 | PASS | — (minor, not filed: the `safety bogus` error repeats its message; `config show` labels `telemetry.enabled` as `telemetry`) |
+| 14 | `caro config get/set/show/reset` | cli | 2026-11-30 | PASS | — (minor, not filed: the `safety bogus` error repeats its message; `config show` labels `telemetry.enabled` as `telemetry`) |
 | 15 | `caro --output json` format correctness | cli | 2026-11-13 | PASS (an invalid value is silently accepted) | [#1726](https://github.com/wildcard/caro/issues/1726); --dry-run --output json shows the dry_run:true field (Slot B via fix(cli) #1532) |
 | 16 | `caro --output yaml` format correctness | cli | 2026-11-13 | PASS | — |
 | 17 | `caro completion bash/zsh/fish` | shell-integration | 2026-11-11 | FAIL (an unknown shell prints the bash script and exits 0; bash, zsh and fish PASS) | [#1750](https://github.com/wildcard/caro/issues/1750) |
@@ -129,11 +130,11 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 29 | `caro --safety strict/moderate/permissive` modes | safety | 2026-11-18 | FAIL (config value ignored; invalid flag silently Moderate) | [#1771](https://github.com/wildcard/caro/issues/1771) |
 | 30 | `caro --verbose` timing output | cli | 2026-10-10 | PASS | — (--dry-run --verbose confirmed Backend: static-matcher, Confidence: 1.00 in Slot A) |
 | 31 | i18n website locale smoke (curl /es/, /fr/, /ja/) | i18n | 2026-11-15 | PASS (es, fr and ja 200 with localized titles; /es/ needed a retry on 2026-10-20, FLAKE-003) | — |
-| 32 | `caro doctor` advisory content accuracy | cli | 2026-10-13 | PASS | — |
+| 32 | `caro doctor` advisory content accuracy | cli | 2026-11-30 | PASS | — |
 | 33 | `caro ai` decision gates (clarification, Jev gap, constrained decoding) (#1459) | ai | 2026-11-27 | FAIL (gate tests and main path OK per the run; `ai --once` reports a clarification as an error, exit 1) | [#1792](https://github.com/wildcard/caro/issues/1792) |
 | 34 | Executor timeout / guard hooks / loop budget enforcement (#1470) | cli | 2026-11-29 | PASS (per the run: executor timeout lib tests, guard-hooks and loop harness tests, and a live PreToolUse hook check on `main`) | — |
 | 35 | `caro export` platform runbook writer (new in v1.5.0) | cli | 2026-11-28 | PASS (no-lock, missing task, unknown platform and no-variant platform errors OK; default path and `-o` with a new parent dir OK per the run; body has the known mock `echo` steps and `caro upgrade` header; no safety re-check of lock commands, same class as #1784) | [#1777](https://github.com/wildcard/caro/issues/1777), [#1778](https://github.com/wildcard/caro/issues/1778), [#1784](https://github.com/wildcard/caro/issues/1784) |
-| 36 | `caro guard test / setup` (spec 011, new after v1.5.0) | safety | 2026-11-21 | PARTIAL (test ok: `curl … \| sh` deny rc=2, `ls -la` none rc=0; setup and audit not run) | [#1697](https://github.com/wildcard/caro/issues/1697), [#1720](https://github.com/wildcard/caro/issues/1720) (no rule for destructive git commands) |
+| 36 | `caro guard test / setup` (spec 011, new after v1.5.0) | safety | 2026-11-30 | PARTIAL (test ok: `curl … \ | sh` deny rc=2, `ls -la` none rc=0; setup and audit not run) |
 
 ---
 
@@ -211,6 +212,7 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 | [#1788](https://github.com/wildcard/caro/issues/1788) | `CARO_SAFETY_LEVEL` env var honoured by the binary | safety | 2026-11-25 | open |
 | [#1790](https://github.com/wildcard/caro/issues/1790) | Homebrew caveats / tap name and layout | install | 2026-11-26 | open |
 | [#1792](https://github.com/wildcard/caro/issues/1792) | `caro ai --once` clarification exit path (typed gate lost in `runner.rs`) | ai | 2026-11-27 | open |
+| [#1797](https://github.com/wildcard/caro/issues/1797) | Static matcher slot binding (path, count) for the "largest files" family | cli | 2026-11-30 | open |
 
 ---
 
