@@ -93,6 +93,7 @@ Document flaky behaviours observed during QA runs. A flake observed 3+ times in 
 - 2026-11-27: not triggered — `--dry-run` gave `ls -la` (#1793).
 - 2026-11-28: not triggered — `--dry-run` gave `ls -la` (#1794).
 - 2026-11-29: not triggered — `--dry-run` gave `ls -la` (#1795).
+- 2026-11-30: not triggered — `--dry-run` gave `ls -la`; the run's model download worked (#1798).
 
 **Promotion threshold**: File regression issue if explicit download failure observed 3 times in 7 days OR if it reproduces on a known-good environment with a pre-downloaded model.  
 **Status**: Promoted to regression (behavior change constitutes a regression even under 3-in-7-days threshold). Filed as #1440.  
