@@ -14,8 +14,10 @@ Document flaky behaviours observed during QA runs. A flake observed 3+ times in 
 **Impact**: Slot A `--dry-run` smoke check cannot be completed in this environment. Use `caro --version`, `--help`, and `doctor` as proxy for binary health; use `cargo test --lib` for functional coverage.  
 **Occurrence log**:
 - 2026-05-07: observed once
+- 2026-11-30: NOT reproduced — the 1.1 GB `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` downloaded twice (two clean HOMEs) through the sandbox proxy
 
 **Promotion threshold**: File regression issue if observed 3 times in 7 days OR if it reproduces on a known-good environment with a pre-downloaded model.  
+**Status 2026-11-30**: candidate for resolution. If the next run also downloads cleanly, move to Resolved.
 **Workaround**: Run `caro -p "..." --dry-run` from an environment with `~/.cache/caro/models/` pre-populated, or with Ollama installed as fallback backend.
 
 ---
