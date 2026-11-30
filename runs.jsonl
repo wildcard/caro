@@ -6,3 +6,4 @@
 {"routine":"issue-triage","phase":"Succeeded","reason":"triaged 1 new issue (#1790)","started":"2026-11-26T16:10:13Z","finished":"2026-11-26T16:10:13Z","pr":null,"issues":[1790],"max_age_hours":26}
 {"routine":"issue-triage","phase":"Succeeded","reason":"no new issues since #1792","started":"2026-11-29T16:09:12Z","finished":"2026-11-29T16:09:12Z","pr":null,"issues":[]}
 {"routine":"flaky-tests","phase":"Succeeded","reason":"3 flaky tests (caro TinyLlama e2e); fix PR #1799","started":"2026-11-30T16:02:00Z","finished":"2026-11-30T16:02:00Z","pr":1799,"issues":[],"max_age_hours":170}
+{"routine":"v200-weekly-planning","phase":"Succeeded","reason":"weekly report 2026-11-30 saved; milestone #3 unchanged 29/50; 0 issues created; no open milestone PRs; 0/20 transcripts; 153 days overdue; no commits on main since 2026-11-02; demo report: no feature merges","started":"2026-11-30T16:00:00Z","finished":"2026-11-30T16:05:52Z","pr":null,"issues":[],"max_age_hours":170}
