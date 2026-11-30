@@ -305,6 +305,10 @@ jobs:
         CARO_MODEL: ${{ matrix.model.id }}
         # CPU only: llama_cpp 0.3's Metal backend aborts with "unsupported op" on hosted macOS runners (#1341)
         CARO_GPU_LAYERS: "0"
+        # Each e2e call is a fresh process that loads the model cold on CPU.
+        # With the 15 s default, that load leaves no time for repair, so a
+        # bad first sample fails or passes by wall-clock luck (flaky).
+        CARO_AGENT_TIMEOUT_SECS: "120"
 
     - name: Upload logs on failure
       if: failure()
