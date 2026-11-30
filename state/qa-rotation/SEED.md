@@ -429,3 +429,13 @@ The 2026-11-29 run read this state with `bin/routine-status state get`, chose it
 - **No new issue.** The stub failures are #1269 (re-confirmed 11-29; #1760 and #1792 are related). Its observation of the static matcher giving a wrong command at confidence 1.0 is the same class as #1662.
 - **Flakes:** FLAKE-001 was not triggered.
 
+## Added after seeding: #1798 (2026-11-30)
+
+The 2026-11-30 run read main's May copy, not this state, and ran on the branch `claude/peaceful-hopper-ju4jus`. Only its own rows were taken. Folded on the same day with the rules above:
+
+- **Session log:** its entry goes on top with a note.
+- **Its rows win:** a smoke row for 2026-11-30; surface 2 (`caro -p ... --dry-run`) goes from PASS to FAIL, linked to #1797 and #1269; surfaces 10, 14, 32 and 36 get the new date and keep their results and links. The run's own "surface 33 (`caro guard`)" is surface 36 here.
+- **New issue:** #1797 (P2): the static matcher's "largest files" template is fixed to `.` and 10. Confirmed in main's code by static reading (`static_matcher.rs`, pattern 63). Same class as #1662 and #1663. No earlier issue covers it. It is in the watch list and the bug-filings table.
+- **Not new:** the stub failures are #1269 (re-confirmed 11-30; #1760 and #1792 are related).
+- **Flakes:** FLAKE-001 was not triggered; it stays open.
+
