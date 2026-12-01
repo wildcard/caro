@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-11-30
+**Last updated**: 2026-12-01
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -90,6 +90,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-11-28 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; model downloaded (FLAKE-001 did not recur); no merges since 11-02 |
 | 2026-11-29 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; model downloaded (FLAKE-001 did not recur); no merges since 11-02 |
 | 2026-11-30 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS (static) | Static matcher `ls -la`; a follow-up prompt exposed the path and count drop (#1797); the model download worked |
+| 2026-12-01 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent shown on fresh sandbox (expected); no merges since 11-02, Slot B skipped |
 
 ---
 
@@ -102,7 +103,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 1 | CLI smoke (build, --version, --help, doctor) | cli | 2026-10-11 | PASS | — |
 | 2 | `caro -p "..." --dry-run` command generation | cli | 2026-11-30 | FAIL (the static matcher drops the path and count for one pattern; non-static prompts hit the CPU stub) | [#1797](https://github.com/wildcard/caro/issues/1797); [#1269](https://github.com/wildcard/caro/issues/1269) |
 | 3 | Telemetry consent persistence across invocations | cli | 2026-10-11 | PASS | — |
-| 4 | `caro shell-init bash/zsh/fish` | shell-integration | 2026-05-07 | PASS | — |
+| 4 | `caro shell-init bash/zsh/fish` | shell-integration | 2026-12-01 | PASS | — |
 | 5 | `caro init` setup wizard (--minimal, --force) | cli | 2026-05-07 | PASS | — |
 | 6 | Safety validation unit tests (cargo test safety) | safety | 2026-10-10 | PASS | — (38 tests PASS in Slot B, up from 19 in May; fix(safety) #1535) |
 | 7 | Safety CVE patterns (ruleset load, shell filters) | safety | 2026-10-08 | PASS | — |
@@ -235,3 +236,5 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 - Surface #31 (i18n locale smoke) elevated priority after #1352 (Hebrew translations overhaul) merged 2026-07-19.
 - **2026-11-21**: next Slot C candidate is #22 (CaroML `experiment / adopt / why`). It needs a lock, so use `caro generate <task>` first; that lock is mock-only (#1777). #19 stays blocked by #1269, #20 needs Ollama.
 - **2026-11-22**: next Slot C candidate is #23 (CaroML `caro do` Carofile job runner). Use `caro do <job> --dry-run` only.
+- **2026-12-01**: surface #20 (Ollama) is the only 'never' row but `ollama` is not installed in this sandbox (same blocker noted on earlier runs), so Slot C fell back to the oldest-dated testable surfaces: #4, #5 and #9 tie at 2026-05-07. Took #4 (lowest #) — PASS. Next candidates on the same tie: #5 (`caro init` setup wizard) or #9 (CaroML `new/check/list/jobs`), lowest # first.
+- **2026-12-01 investigation note (not filed)**: one `caro shell-init bash` call earlier in this run showed the `?` AI keybinding section absent even though config showed `ai.enabled = true`; 5 immediate retries with fresh `$HOME` dirs all showed it present. Root cause traced to this session's own test harness (a `HOME` export from one Bash call not carrying to the next, not a caro defect) — not reproducible against the binary itself, so no issue filed.
