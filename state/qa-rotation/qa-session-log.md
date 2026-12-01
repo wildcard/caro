@@ -8,13 +8,13 @@ Reading order: most recent first.
 
 **Trigger**: scheduled cron 14:00 UTC (`trig_01Tk7DxyXV7LeYcFjgmTG1mZ`).
 **State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
-**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --features embedded-cpu` (2m14s, PASS).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --features embedded-cpu` (PASS).
 
 ### Slot A — Smoke
 
 | Check | Outcome | Detail |
 |---|---|---|
-| `cargo build --release --features embedded-cpu` | PASS | 2m14s |
+| `cargo build --release --features embedded-cpu` | PASS | [duration omitted] |
 | `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
 | `caro --help` | PASS | all subcommands listed, exit 0 |
 | `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed; exit 0 |
