@@ -4,6 +4,47 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-01 — Scheduled run (Slot A + Slot C, Slot B none)
+
+**Trigger**: scheduled cron 14:00 UTC (`trig_01Tk7DxyXV7LeYcFjgmTG1mZ`).
+**State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --features embedded-cpu` (2m14s, PASS).
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| `cargo build --release --features embedded-cpu` | PASS | 2m14s |
+| `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
+| `caro --help` | PASS | all subcommands listed, exit 0 |
+| `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed; exit 0 |
+| `caro -p 'list files in current directory' --dry-run` | PASS | static matcher → `ls -la`; telemetry consent shown on fresh sandbox (expected); no model download needed; FLAKE-001 did not recur |
+
+### Slot B — Recent diff
+
+None: no PRs merged to `main` since the last recorded surface. `gh api search/issues` for `is:pr is:merged merged:>=2026-11-02` returns the same 5 PRs already covered (#1740, #1737, #1716, #1710, #1706); newest is still #1740 (2026-11-02), matching the tested revision aa1b0e6.
+
+### Slot C — Surface #4 `caro shell-init bash/zsh/fish` (oldest testable; #20 Ollama is the only 'never' row but `ollama` is not installed here)
+
+- `caro shell-init bash` / `zsh` / `fish` → **PASS**, each exit 0. Output is structurally correct for all three: the wrapper function/alias, the `?` AI-keybinding block (present for all three when `ai.enabled` is true, which is the config default), and shell-appropriate syntax (`bind -x` for bash, `zle`/`bindkey` for zsh, `commandline -r` for fish).
+- `bash -n` on the emitted bash script → **PASS** (no syntax errors). `zsh`/`fish` interpreters are not installed in this sandbox, so only static inspection was possible for those two — flagged as a coverage gap, not a failure.
+- `caro shell-init bash --disable-ai` → **PASS**: omits the AI-keybinding block.
+- `caro shell-init powershell` (unsupported shell) → **PASS**: `Error: unsupported shell: powershell. Supported: bash, zsh, fish`, exit 1.
+- `caro shell-init` (no argument) → **PASS**: clap usage error, exit 2.
+- Investigated and **not filed**: one early `shell-init bash` call in this run showed the AI-keybinding block missing despite `ai.enabled = true` in config. 5 immediate retries against fresh `$HOME` directories all showed it present. Traced to this session's own Bash-tool usage (an `export HOME=...` from one shell call not carrying over to the next tool call, per this harness's "shell state does not persist" behavior) rather than a caro defect — not reproducible against the binary, so no issue filed.
+
+### Findings
+
+None. No new issue filed this run.
+
+### Followups
+
+- Coverage matrix: surface #4 now tested 2026-12-01 (PASS). Next Slot C tie (2026-05-07, lowest # first): surface #5 (`caro init` setup wizard) or #9 (CaroML `new/check/list/jobs`).
+- Surface #20 (Ollama) stays untestable in this sandbox — `ollama` binary absent, not just the model. Consider removing it from automatic Slot C rotation (or documenting the permanent skip) if this persists across future runs.
+- `zsh`/`fish` are not installed in this sandbox; shell-init output for those two shells is checked only by static read, never executed. No action — flagging for awareness only.
+
+---
+
 ## 2026-11-30 — Scheduled run (Slot A + Slot B + Slot C)
 
 > Folded from #1798 into this state on 2026-11-30. The run read main's May copy, not this state, and used the branch `claude/peaceful-hopper-ju4jus`. It filed one new issue, #1797 (P2). Static reading of main confirms its cause: `src/backends/static_matcher.rs` has a fixed template (pattern 63) with `du -ah . | sort -rh | head -10`, so the path and count are not bound to the user's request. It is the same class as #1662 and #1663 (a template that drops or invents a value), and as the CSV observation of the inference stack session. No earlier issue covers this pattern. Its `guard` checks belong to surface 36 here, not a new surface 33 (surface 33 is `caro ai` decision gates), and the run's claim that 7 earlier issues for the CPU stub closed without a fix was not re-checked. The stub failure is #1269 (#1760 and #1792 are related). Its FLAKE-001 note (model downloaded) is recorded as an observation; the flake is not marked resolved.
