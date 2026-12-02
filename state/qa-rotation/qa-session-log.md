@@ -4,6 +4,47 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-02 — Scheduled run (Slot A + Slot C, Slot B none)
+
+**Trigger**: scheduled cron (daily QA routine).
+**Preflight**: `gh auth status` reports the `GH_TOKEN` invalid, but `gh api` calls succeed against it regardless (known quirk, not a blocker) — repo checkout, build toolchain and `bin/routine-status` all present and working.
+**State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --features embedded-cpu` (PASS, 2m23s). `git log -1` on `main` is still `aa1b0e6` — no merges since 2026-11-02.
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| `cargo build --release --features embedded-cpu` | PASS | 2m23s |
+| `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
+| `caro --help` | PASS | all subcommands listed, exit 0 |
+| `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
+| `caro -p 'list files in current directory' --dry-run` | PASS | static matcher → `ls -la`; telemetry consent shown on fresh sandbox (answered decline via `</dev/null` EOF); no model download needed |
+
+### Slot B — Recent diff
+
+None: `gh api search/issues -f q='repo:wildcard/caro is:pr is:merged merged:>=2026-11-02'` returns the same 5 PRs already covered in the 2026-11-30/12-01 logs (#1740, #1737, #1716, #1710, #1706). Newest merge is still #1740 (2026-11-02), matching the tested revision aa1b0e6. One month with zero merges to `main`.
+
+### Slot C — Surface #5 `caro init` setup wizard (--minimal, --force) (oldest testable half of the 2026-05-07 tie with #9; #20 Ollama stays untestable — binary absent)
+
+- `caro init --minimal` on a fresh `$HOME` → **PASS**: writes a complete default `config.toml` (safety/telemetry/ai/backends sections), idempotent on a second call ("caro is already configured!").
+- `caro init --force` (non-interactive harness) → **PASS** as a non-interactive guard: `Error running setup wizard: Not running in a terminal`, exit 1 — correct behavior for a real wizard with no TTY.
+- `caro init` (bare, first-ever call on a fresh `$HOME`) → **FAIL**: shows the telemetry banner, then immediately "caro is already configured!" — the interactive wizard (theme → shell → safety level → log level) never runs. Verified this is not a `/dev/null`-stdin artifact by spawning a real pty (`python3 -I` + `pty`) and answering the telemetry prompt with Enter: the wizard's "Let's get started." prompts still never appear; `config.toml` is written in full before the wizard's own `needs_setup()` check runs. Root cause confirmed by reading `src/main.rs:3636-3666` (telemetry first-run `save()` runs before subcommand dispatch, for every subcommand including `init`) and `src/setup/mod.rs:150` (`needs_setup()` is just `!config_path().exists()`). Filed as **#1805** (P2, cli).
+- While reading `README.md`'s "Shell Integration (Optional)" section for context on this surface, found its three copy-paste snippets (`caro init zsh`, `caro init bash`, `caro init fish | source`) all use the pre-#861 command name; the real subcommand is `caro shell-init <shell>`. All three exit 2 with `error: unexpected argument '<shell>' found`. This is a regression from the #861 rename (confirmed against CHANGELOG and the old #790 audit, which recorded `caro init <shell>` as working pre-rename) — not previously filed. Filed as **#1804** (P1, docs).
+
+### Findings
+
+- [#1804](https://github.com/wildcard/caro/issues/1804) — `docs: README shell-integration snippets use caro init <shell> instead of caro shell-init <shell>` (P1)
+- [#1805](https://github.com/wildcard/caro/issues/1805) — `cli: caro init interactive setup wizard unreachable — telemetry first-run writes config.toml before needs_setup() check` (P2)
+
+### Followups
+
+- Coverage matrix: surface #5 now tested 2026-12-02 (FAIL, #1805). Next Slot C candidate: surface #9 (CaroML `new/check/list/jobs`) — the remaining half of the 2026-05-07 tie.
+- Note on issue filing: the first `gh api` create call for #1804 used `-f body=@<file>` (raw-field), which does **not** read file contents — it posts the literal path string. Had to `PATCH` the issue with `-F body=@<file>` (typed field) to fix it before the validator workflow's first (correctly negative, against the bad body) pass; a second validator comment confirmed the corrected body as complete. No validator mismatch — self-inflicted and self-corrected. Future runs: always use `-F body=@<file>`, never `-f`, when creating/editing issues from a drafted body file.
+- No new flakes observed; FLAKE-001 did not recur (static matcher handled the dry-run prompt without a model download).
+
+---
+
 ## 2026-12-01 — Scheduled run (Slot A + Slot C, Slot B none)
 
 **Trigger**: scheduled cron 14:00 UTC (`trig_01Tk7DxyXV7LeYcFjgmTG1mZ`).
