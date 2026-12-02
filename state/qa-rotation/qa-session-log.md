@@ -9,13 +9,13 @@ Reading order: most recent first.
 **Trigger**: scheduled cron (daily QA routine).
 **Preflight**: `gh auth status` reports the `GH_TOKEN` invalid, but `gh api` calls succeed against it regardless (known quirk, not a blocker) — repo checkout, build toolchain and `bin/routine-status` all present and working.
 **State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
-**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --features embedded-cpu` (PASS, 2m23s). `git log -1` on `main` is still `aa1b0e6` — no merges since 2026-11-02.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --features embedded-cpu` (PASS). `git log -1` on `main` is still `aa1b0e6` — no merges since 2026-11-02.
 
 ### Slot A — Smoke
 
 | Check | Outcome | Detail |
 |---|---|---|
-| `cargo build --release --features embedded-cpu` | PASS | 2m23s |
+| `cargo build --release --features embedded-cpu` | PASS | [duration omitted] |
 | `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
 | `caro --help` | PASS | all subcommands listed, exit 0 |
 | `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
