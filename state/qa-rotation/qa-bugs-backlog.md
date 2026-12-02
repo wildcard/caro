@@ -94,6 +94,8 @@ Active bugs filed by caro-qa-agent requiring investigation and fixes.
 | [#1790](https://github.com/wildcard/caro/issues/1790) | P1 | install | Homebrew caveats use `caro --completion`, which errors (same wrong flag as #1787); the tap README and the docs name different taps | open | 2026-11-26 |
 | [#1792](https://github.com/wildcard/caro/issues/1792) | P2 | ai | `caro ai --once` reports a clarification question as "Error: backend error", exit 1: `run_ai_once` wraps every generator error, so the typed `NeedsClarification` is lost. Related: #1269 | open | 2026-11-27 |
 | [#1797](https://github.com/wildcard/caro/issues/1797) | P2 | cli | Static matcher "largest files" pattern drops the target directory and count: the template is fixed to `.` and 10 (`src/backends/static_matcher.rs`, pattern 63). Same class as #1662 and #1663 | open | 2026-11-30 |
+| [#1804](https://github.com/wildcard/caro/issues/1804) | P1 | docs | README's "Shell Integration" section tells every reader to run `caro init zsh/bash/fish`; the real subcommand is `caro shell-init <shell>` (renamed under #861), so all three copy-paste snippets exit 2. Same class as #1787/#1790 (rc snippet drift) but a different file/command | open | 2026-12-02 |
+| [#1805](https://github.com/wildcard/caro/issues/1805) | P2 | cli | `caro init`'s interactive wizard (theme/shell/safety/log-level) is unreachable on a fresh install: the telemetry first-run flow writes `config.toml` before `needs_setup()` runs, so `init` always reports "already configured"; only `--force` reaches the wizard. Verified with a real pty, not just `/dev/null` stdin | open | 2026-12-02 |
 
 ---
 
