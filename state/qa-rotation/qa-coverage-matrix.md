@@ -91,6 +91,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-11-29 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; model downloaded (FLAKE-001 did not recur); no merges since 11-02 |
 | 2026-11-30 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS (static) | Static matcher `ls -la`; a follow-up prompt exposed the path and count drop (#1797); the model download worked |
 | 2026-12-01 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent shown on fresh sandbox (expected); no merges since 11-02, Slot B skipped |
+| 2026-12-02 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
 
 ---
 
@@ -104,7 +105,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 2 | `caro -p "..." --dry-run` command generation | cli | 2026-11-30 | FAIL (the static matcher drops the path and count for one pattern; non-static prompts hit the CPU stub) | [#1797](https://github.com/wildcard/caro/issues/1797); [#1269](https://github.com/wildcard/caro/issues/1269) |
 | 3 | Telemetry consent persistence across invocations | cli | 2026-10-11 | PASS | — |
 | 4 | `caro shell-init bash/zsh/fish` | shell-integration | 2026-12-01 | PASS | — |
-| 5 | `caro init` setup wizard (--minimal, --force) | cli | 2026-05-07 | PASS | — |
+| 5 | `caro init` setup wizard (--minimal, --force) | cli | 2026-12-02 | FAIL (bare `caro init` on a fresh install never reaches the interactive wizard — the telemetry first-run consent writes `config.toml` first, so `needs_setup()` is already false; `--minimal` and `--force` themselves work as documented) | [#1805](https://github.com/wildcard/caro/issues/1805) |
 | 6 | Safety validation unit tests (cargo test safety) | safety | 2026-10-10 | PASS | — (38 tests PASS in Slot B, up from 19 in May; fix(safety) #1535) |
 | 7 | Safety CVE patterns (ruleset load, shell filters) | safety | 2026-10-08 | PASS | — |
 | 8 | Full library test suite (cargo test --lib) | cli | 2026-09-07 | PASS | — |
@@ -214,6 +215,8 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 | [#1790](https://github.com/wildcard/caro/issues/1790) | Homebrew caveats / tap name and layout | install | 2026-11-26 | open |
 | [#1792](https://github.com/wildcard/caro/issues/1792) | `caro ai --once` clarification exit path (typed gate lost in `runner.rs`) | ai | 2026-11-27 | open |
 | [#1797](https://github.com/wildcard/caro/issues/1797) | Static matcher slot binding (path, count) for the "largest files" family | cli | 2026-11-30 | open |
+| [#1804](https://github.com/wildcard/caro/issues/1804) | README shell-integration snippets use `caro init <shell>` (should be `caro shell-init <shell>`) | docs | 2026-12-02 | open |
+| [#1805](https://github.com/wildcard/caro/issues/1805) | `caro init` setup wizard unreachable — telemetry first-run write pre-empts `needs_setup()` | cli | 2026-12-02 | open |
 
 ---
 
@@ -238,3 +241,4 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 - **2026-11-22**: next Slot C candidate is #23 (CaroML `caro do` Carofile job runner). Use `caro do <job> --dry-run` only.
 - **2026-12-01**: surface #20 (Ollama) is the only 'never' row but `ollama` is not installed in this sandbox (same blocker noted on earlier runs), so Slot C fell back to the oldest-dated testable surfaces: #4, #5 and #9 tie at 2026-05-07. Took #4 (lowest #) — PASS. Next candidates on the same tie: #5 (`caro init` setup wizard) or #9 (CaroML `new/check/list/jobs`), lowest # first.
 - **2026-12-01 investigation note (not filed)**: one `caro shell-init bash` call earlier in this run showed the `?` AI keybinding section absent even though config showed `ai.enabled = true`; 5 immediate retries with fresh `$HOME` dirs all showed it present. Root cause traced to this session's own test harness (a `HOME` export from one Bash call not carrying to the next, not a caro defect) — not reproducible against the binary itself, so no issue filed.
+- **2026-12-02**: next Slot C candidate is #9 (CaroML `new/check/list/jobs`) — the remaining half of the 2026-05-07 tie with #5, which this run exercised (FAIL, #1805). #20 (Ollama) stays untestable (binary absent).
