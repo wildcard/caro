@@ -4,6 +4,54 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-03 — Scheduled run (Slot A + Slot C, Slot B none)
+
+**Trigger**: scheduled cron (daily QA routine).
+**Preflight**: `gh auth status` again reports the `GH_TOKEN` invalid, but `gh api` calls succeed against it regardless (same known quirk as prior runs) — repo checkout, build toolchain and `bin/routine-status` all present and working.
+**State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --no-default-features --features embedded-cpu` (PASS). `git log -1` on `main` is still `aa1b0e6` — one month with no merges.
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | ~107s cold |
+| `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
+| `caro --help` | PASS | exit 0, 118-line help text |
+| `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
+| `caro -p 'list files in current directory' --dry-run` | PASS | static matcher → `ls -la`; telemetry consent shown on fresh sandbox (declined via `</dev/null` EOF); no model download needed |
+
+### Slot B — Recent diff
+
+None: `gh api search/issues -f q='repo:wildcard/caro is:pr is:merged merged:>=2026-11-02'` returns the same 5 PRs already covered in every log since 2026-11-02 (#1740, #1737, #1716, #1710, #1706; total_count 5). Newest merge is still #1740 (2026-11-02), matching the tested revision `aa1b0e6`.
+
+### Slot C — Surface #9 CaroML `caro new / check / list / jobs` (next candidate per the 2026-12-02 note, after #4 and #5 cleared the 2026-05-07 tie)
+
+- `caro new my-task` on a fresh project dir → **PASS**: writes `tasks/my-task.caro` with the documented scaffold template, exit 0.
+- `caro new my-task` again (same name) → **PASS**: `Error: tasks/my-task.caro already exists; refusing to overwrite`, exit 1, as documented.
+- `caro new sub/dir-task` (name with `/`) → **PASS**: creates `tasks/sub/dir-task.caro`, exit 0.
+- `caro check tasks/my-task.caro` on the untouched scaffold → **PASS**: `tasks/my-task.caro: ok (2 steps, 0 pragmas, 0 params)`, exit 0.
+- `caro check` on a file with no `TASK` line and a bare `DO` → **PASS**: reports `line 2: expected \`TASK <title>\` as the first non-comment line`, exit 1 — correct line number and message.
+- `caro check` on a nonexistent path → **PASS**: OS-level `No such file or directory (os error 2)`, exit 1.
+- `caro list` (project tasks only) and `caro list --global` (empty global library) → **PASS**: both list correctly; `list` also correctly shadows a global task with a same-named project task (verified by copying `my-task.caro` into `~/.caro/library/`; only the project copy is shown, labeled `project`), matching the documented "project shadows global by name" rule.
+- `caro jobs` with no `Carofile` present → **PASS**: `(no Carofile in current directory; create one to define jobs)`, exit 0.
+- `caro jobs` on a correctly-shaped `Carofile` (`TASK`/`WHY`/`USE "true" AS noop`/`JOB smoke` → `RUN noop`, matching `examples/Carofile`'s grammar) → **PASS**: `Carofile: Project orchestration` then `smoke  runs: noop`, exit 0.
+- `caro check` on that same, valid `Carofile` → **FAIL**: `Carofile: line 4: unknown keyword \`USE\``, exit 1. `check_file` (`src/caroml/mod.rs:51-54`) always calls the plain task-file parser and never the Carofile parser (`carofile::parse_with_path`) that `caro jobs` (`src/main.rs:1411`) already uses correctly on the identical file — confirmed by reading both code paths, not just the CLI output. `caro new`'s own scaffold comment and `check --help` both present `check` as the general `.caro` validator, with no Carofile carve-out, so this is a real gap, not user error. Searched open/closed issues and titles for "caro check" + Carofile and for "unknown keyword" first; no match (only #1181, an unrelated static-matcher issue, shares the "unknown keyword" phrase). Filed as **#1806** (P2, cli).
+
+### Findings
+
+- [#1806](https://github.com/wildcard/caro/issues/1806) — `cli: caro check uses the task grammar on a Carofile, rejecting USE/JOB that caro jobs accepts` (P2)
+
+### Followups
+
+- Coverage matrix: surface #9 now tested 2026-12-03 (FAIL, #1806); `new`, `list` and `jobs` all PASS. The 2026-05-07 tie (#4/#5/#9) is now fully cleared.
+- Next Slot C candidate: surface #8 (`cargo test --lib`, full library suite), last tested 2026-09-07 — now the oldest-dated testable row. #20 (Ollama) stays untestable (binary absent), so it is skipped again for the oldest-date pick.
+- Validated the filed issue after creation this time (per the 2026-12-02 lesson): used `-F body=@<file>` (typed field, not `-f`) throughout, and confirmed via `gh api .../issues/1806` that the posted body matches the drafted file and all 14 canonical headings are present. The validator workflow posted "✅ Bug Report Validated" with no `awaiting-response` label — no mismatch to record.
+- Noted, not acted on: the issue landed with extra labels (`documentation`, `safety`, `backend`, `platform/linux`) beyond the four requested (`bug`, `qa`, `P2`, `cli`) — some other automation applied them after creation. Left as-is per the contract's "do not remove a label... merely to improve counts" — flagging only for awareness in case a future run needs to explain label drift.
+- No new flakes observed; FLAKE-001 did not recur (static matcher handled the dry-run prompt without a model download).
+
+---
+
 ## 2026-12-02 — Scheduled run (Slot A + Slot C, Slot B none)
 
 **Trigger**: scheduled cron (daily QA routine).
