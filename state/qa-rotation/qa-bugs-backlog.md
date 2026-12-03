@@ -96,6 +96,7 @@ Active bugs filed by caro-qa-agent requiring investigation and fixes.
 | [#1797](https://github.com/wildcard/caro/issues/1797) | P2 | cli | Static matcher "largest files" pattern drops the target directory and count: the template is fixed to `.` and 10 (`src/backends/static_matcher.rs`, pattern 63). Same class as #1662 and #1663 | open | 2026-11-30 |
 | [#1804](https://github.com/wildcard/caro/issues/1804) | P1 | docs | README's "Shell Integration" section tells every reader to run `caro init zsh/bash/fish`; the real subcommand is `caro shell-init <shell>` (renamed under #861), so all three copy-paste snippets exit 2. Same class as #1787/#1790 (rc snippet drift) but a different file/command | open | 2026-12-02 |
 | [#1805](https://github.com/wildcard/caro/issues/1805) | P2 | cli | `caro init`'s interactive wizard (theme/shell/safety/log-level) is unreachable on a fresh install: the telemetry first-run flow writes `config.toml` before `needs_setup()` runs, so `init` always reports "already configured"; only `--force` reaches the wizard. Verified with a real pty, not just `/dev/null` stdin | open | 2026-12-02 |
+| [#1806](https://github.com/wildcard/caro/issues/1806) | P2 | cli | `caro check <file>` always uses the plain task-file grammar (`src/caroml/mod.rs:51-54`), even on a `Carofile`/`Carofile.caro`; a Carofile with valid `USE`/`JOB`/`RUN` that `caro jobs` parses and runs fine fails `check` with "unknown keyword `USE`" | open | 2026-12-03 |
 
 ---
 
