@@ -15,7 +15,7 @@ Reading order: most recent first.
 
 | Check | Outcome | Detail |
 |---|---|---|
-| `cargo build --release --no-default-features --features embedded-cpu` | PASS | ~107s cold |
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | [duration omitted] |
 | `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
 | `caro --help` | PASS | exit 0, 118-line help text |
 | `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
