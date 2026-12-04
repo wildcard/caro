@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-03
+**Last updated**: 2026-12-04
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -93,6 +93,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-01 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent shown on fresh sandbox (expected); no merges since 11-02, Slot B skipped |
 | 2026-12-02 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
 | 2026-12-03 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
+| 2026-12-04 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
 
 ---
 
@@ -109,7 +110,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 5 | `caro init` setup wizard (--minimal, --force) | cli | 2026-12-02 | FAIL (bare `caro init` on a fresh install never reaches the interactive wizard — the telemetry first-run consent writes `config.toml` first, so `needs_setup()` is already false; `--minimal` and `--force` themselves work as documented) | [#1805](https://github.com/wildcard/caro/issues/1805) |
 | 6 | Safety validation unit tests (cargo test safety) | safety | 2026-10-10 | PASS | — (38 tests PASS in Slot B, up from 19 in May; fix(safety) #1535) |
 | 7 | Safety CVE patterns (ruleset load, shell filters) | safety | 2026-10-08 | PASS | — |
-| 8 | Full library test suite (cargo test --lib) | cli | 2026-09-07 | PASS | — |
+| 8 | Full library test suite (cargo test --lib) | cli | 2026-12-04 | PASS | — (768 tests PASS, 1 ignored, up from 597 on 2026-09-07; no regressions) |
 | 9 | CaroML: `caro new / check / list / jobs` | cli | 2026-12-03 | FAIL (`new`, `list` and `jobs` all PASS, including `jobs` on a correctly-shaped Carofile with `USE`/`JOB`/`RUN`; `check` always uses the task-file grammar, so it rejects that same valid Carofile on its first `USE` line — `check` has no working path for Carofiles) | [#1806](https://github.com/wildcard/caro/issues/1806) |
 | 10 | `caro ai --once` scripted conversational mode | ai | 2026-11-30 | FAIL | #1269 (CPU stub; #1673, #1735, #1760 and #1763 are its duplicates), #1272, #1408 (open) |
 | 11 | `caro ai --continue-session` shell widget | ai | 2026-10-19 | FAIL | #1269 (CPU stub, as surface 10, when a prompt is passed). With no prompt, the `?` widget cannot take a request (#1671) |
@@ -245,3 +246,4 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 - **2026-12-01 investigation note (not filed)**: one `caro shell-init bash` call earlier in this run showed the `?` AI keybinding section absent even though config showed `ai.enabled = true`; 5 immediate retries with fresh `$HOME` dirs all showed it present. Root cause traced to this session's own test harness (a `HOME` export from one Bash call not carrying to the next, not a caro defect) — not reproducible against the binary itself, so no issue filed.
 - **2026-12-02**: next Slot C candidate is #9 (CaroML `new/check/list/jobs`) — the remaining half of the 2026-05-07 tie with #5, which this run exercised (FAIL, #1805). #20 (Ollama) stays untestable (binary absent).
 - **2026-12-03**: exercised #9 (FAIL, #1806). With the 2026-05-07 tie now fully cleared (#4/#5/#9 all retested) and #20 (Ollama) still untestable (binary absent), the oldest *testable* row is now #8 (`cargo test --lib`, last tested 2026-09-07) — recommend #8 as the next Slot C candidate, ahead of #13 (2026-09-27), #7 (2026-10-08), and #6/#30 (2026-10-10).
+- **2026-12-04**: exercised #8 (PASS, 768/768, 1 ignored — no regression from the 2026-09-07 597-test baseline). Next Slot C candidate: #13 (`caro suggest`), last tested 2026-09-27 — now the oldest testable row. #20 (Ollama) stays untestable (binary absent).
