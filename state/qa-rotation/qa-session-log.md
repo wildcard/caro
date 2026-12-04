@@ -4,6 +4,42 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-04 — Scheduled run (Slot A + Slot C, Slot B none)
+
+**Trigger**: scheduled cron (daily QA routine).
+**Preflight**: `gh auth status` again reports the `GH_TOKEN` invalid, but `gh api` calls succeed against it regardless (same known quirk as prior runs) — repo checkout, build toolchain and `bin/routine-status` all present and working.
+**State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --no-default-features --features embedded-cpu` (PASS, 2m04s). `git log -1` on `main` is still `aa1b0e6` — one month with no merges.
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | 2m04s |
+| `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
+| `caro --help` | PASS | exit 0, all subcommands listed |
+| `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
+| `caro -p 'list files in current directory' --dry-run` | PASS | static matcher → `ls -la`; telemetry consent shown on fresh sandbox (declined via `</dev/null` EOF); no model download needed |
+
+### Slot B — Recent diff
+
+None: `gh api search/issues -f q='repo:wildcard/caro is:pr is:merged merged:>=2026-11-02'` returns the same 5 PRs already covered in every log since 2026-11-02 (#1740, #1737, #1716, #1710, #1706; total_count 5). Newest merge is still #1740 (2026-11-02), matching the tested revision `aa1b0e6`.
+
+### Slot C — Surface #8 Full library test suite (`cargo test --lib`) (next candidate per the 2026-12-03 note, now the oldest testable row)
+
+- `cargo test --release --no-default-features --features embedded-cpu --lib` → **PASS**: 768 passed, 0 failed, 1 ignored, finished in 4.59s (total run 2m25s including compile). Up from 597 passed at the 2026-09-07 baseline (surface's last test date) — no regressions, no new failures. The 1 ignored test matches the long-standing ignore first logged in the 2026-05-07 bootstrap run (513 passed, 1 ignored then too); not a new gap.
+
+### Findings
+
+None. No new issue filed this run.
+
+### Followups
+
+- Coverage matrix: surface #8 now tested 2026-12-04 (PASS, 768/768, 1 ignored). Next Slot C candidate: surface #13 (`caro suggest` command suggestions), last tested 2026-09-27 — now the oldest testable row. #20 (Ollama) stays untestable (binary absent), skipped again for the oldest-date pick.
+- No new flakes observed; FLAKE-001 did not recur (static matcher handled the dry-run prompt without a model download).
+
+---
+
 ## 2026-12-03 — Scheduled run (Slot A + Slot C, Slot B none)
 
 **Trigger**: scheduled cron (daily QA routine).
