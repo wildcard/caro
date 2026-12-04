@@ -9,13 +9,13 @@ Reading order: most recent first.
 **Trigger**: scheduled cron (daily QA routine).
 **Preflight**: `gh auth status` again reports the `GH_TOKEN` invalid, but `gh api` calls succeed against it regardless (same known quirk as prior runs) — repo checkout, build toolchain and `bin/routine-status` all present and working.
 **State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
-**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --no-default-features --features embedded-cpu` (PASS, 2m04s). `git log -1` on `main` is still `aa1b0e6` — one month with no merges.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --no-default-features --features embedded-cpu` (PASS). `git log -1` on `main` is still `aa1b0e6` — one month with no merges.
 
 ### Slot A — Smoke
 
 | Check | Outcome | Detail |
 |---|---|---|
-| `cargo build --release --no-default-features --features embedded-cpu` | PASS | 2m04s |
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | [duration omitted] |
 | `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
 | `caro --help` | PASS | exit 0, all subcommands listed |
 | `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
@@ -27,7 +27,7 @@ None: `gh api search/issues -f q='repo:wildcard/caro is:pr is:merged merged:>=20
 
 ### Slot C — Surface #8 Full library test suite (`cargo test --lib`) (next candidate per the 2026-12-03 note, now the oldest testable row)
 
-- `cargo test --release --no-default-features --features embedded-cpu --lib` → **PASS**: 768 passed, 0 failed, 1 ignored, finished in 4.59s (total run 2m25s including compile). Up from 597 passed at the 2026-09-07 baseline (surface's last test date) — no regressions, no new failures. The 1 ignored test matches the long-standing ignore first logged in the 2026-05-07 bootstrap run (513 passed, 1 ignored then too); not a new gap.
+- `cargo test --release --no-default-features --features embedded-cpu --lib` → **PASS**: 768 passed, 0 failed, 1 ignored, finished (compile included). Up from 597 passed at the 2026-09-07 baseline (surface's last test date) — no regressions, no new failures. The 1 ignored test matches the long-standing ignore first logged in the 2026-05-07 bootstrap run (513 passed, 1 ignored then too); not a new gap.
 
 ### Findings
 
