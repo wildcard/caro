@@ -15,7 +15,7 @@ Reading order: most recent first.
 
 | Check | Outcome | Detail |
 |---|---|---|
-| `cargo build --release --no-default-features --features embedded-cpu` | PASS | ~2m07s, no warnings |
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | [duration omitted], no warnings |
 | `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
 | `caro --help` | PASS | exit 0, 118-line help text |
 | `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
@@ -40,7 +40,7 @@ None: `gh api search/issues -f q='repo:wildcard/caro is:pr is:merged merged:>=20
 
 ### Validator check
 
-Read back the issue body, the validator's comment, and labels per the contract. `gh api repos/wildcard/caro/issues/1807/comments` showed the expected `## ✅ Bug Report Validated` from `github-actions[bot]`, posted ~20s after creation — no `awaiting-response` label, no mismatch to record. Labels landed as `bug, enhancement, safety, backend, cli, platform/linux, P3, qa` — four beyond the `bug`/`qa`/`P3`/`cli` requested, same drift pattern noted on 2026-12-03 (some other automation applies extra labels after creation). Left as-is per the contract's "do not remove a label... merely to improve counts".
+Read back the issue body, the validator's comment, and labels per the contract. `gh api repos/wildcard/caro/issues/1807/comments` showed the expected `## ✅ Bug Report Validated` from `github-actions[bot]`, posted shortly after creation — no `awaiting-response` label, no mismatch to record. Labels landed as `bug, enhancement, safety, backend, cli, platform/linux, P3, qa` — four beyond the `bug`/`qa`/`P3`/`cli` requested, same drift pattern noted on 2026-12-03 (some other automation applies extra labels after creation). Left as-is per the contract's "do not remove a label... merely to improve counts".
 
 ### Followups
 
