@@ -4,6 +4,51 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-05 — Scheduled run (Slot A + Slot C, Slot B none)
+
+**Trigger**: scheduled cron (daily QA routine).
+**Preflight**: `gh auth status` again reports the `GH_TOKEN` invalid, but `gh api` calls succeed against it regardless (same known quirk as prior runs) — repo checkout, build toolchain and `bin/routine-status` all present and working.
+**State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --no-default-features --features embedded-cpu` (PASS). `git log -1` on `origin/main` is still `aa1b0e6` — over a month with no merges.
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | ~2m07s, no warnings |
+| `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
+| `caro --help` | PASS | exit 0, 118-line help text |
+| `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
+| `caro -p 'list files in current directory' --dry-run` | PASS | static matcher → `ls -la`; telemetry consent shown on fresh sandbox (declined via `</dev/null` EOF); no model download needed |
+
+### Slot B — Recent diff
+
+None: `gh api search/issues -f q='repo:wildcard/caro is:pr is:merged merged:>=2026-11-02'` returns the same 5 PRs already covered in every log since 2026-11-02 (#1740, #1737, #1716, #1710, #1706; total_count 5). Newest merge is still #1740 (2026-11-02), matching the tested revision `aa1b0e6`.
+
+### Slot C — Surface #13 `caro suggest` command suggestions (next candidate per the 2026-12-04 note, now the oldest testable row)
+
+- `caro suggest "list files"` (no `--limit`) → **PASS**: 5 relevant suggestions (`ls -la`, `ls -d .*`, `ls -lhS`, `ls -lt`, `find . -name "*.py" -type f`), exit 0.
+- `caro suggest "find large files" --limit 3` → **PASS**: 3 suggestions, correctly capped, exit 0.
+- `caro suggest "asdkjaslkdj qweoiqwe"` (nonsense query) → **PASS**: `No suggestions found for 'asdkjaslkdj qweoiqwe'`, exit 1 — correct, no match exists.
+- `caro suggest ""` (empty query) → **PASS**: same "no suggestions" message, exit 1 — correct.
+- `caro suggest "list files" --limit -1` → **PASS**: clap rejects the negative value (`unexpected argument '-1' found`, with the `-- -1` tip), exit 2 — correct, no silent misparse.
+- `caro suggest "list files" --limit 0` → **FAIL**: prints `No suggestions found for 'list files'` and exits 1, even though the identical query returns 5 real suggestions one line above with no `--limit`. Root cause confirmed by reading both code paths: `src/completion/suggest.rs:268` truncates the match list to `limit` before returning, so `limit=0` always yields an empty `Vec`; `src/main.rs:3362-3367` then treats every empty result the same way and cannot tell "the matcher found nothing" apart from "the matcher found results but the caller capped the list at zero". The message and exit code describe the `--limit` value, not the query. Severity P3 (no data loss, no safety impact; trivial workaround), but actively misleading for any script that checks the exit code or message to decide whether a query matched. Searched open and closed issues first (`"suggest" "limit 0"`, `caro suggest limit` in title) — no match, so filed rather than commented. Filed as **#1807** (P3, cli).
+
+### Findings
+
+- [#1807](https://github.com/wildcard/caro/issues/1807) — `cli: caro suggest --limit 0 reports "No suggestions found" even when the query matches` (P3)
+
+### Validator check
+
+Read back the issue body, the validator's comment, and labels per the contract. `gh api repos/wildcard/caro/issues/1807/comments` showed the expected `## ✅ Bug Report Validated` from `github-actions[bot]`, posted ~20s after creation — no `awaiting-response` label, no mismatch to record. Labels landed as `bug, enhancement, safety, backend, cli, platform/linux, P3, qa` — four beyond the `bug`/`qa`/`P3`/`cli` requested, same drift pattern noted on 2026-12-03 (some other automation applies extra labels after creation). Left as-is per the contract's "do not remove a label... merely to improve counts".
+
+### Followups
+
+- Coverage matrix: surface #13 now tested 2026-12-05 (FAIL, #1807; the 2026-09-27 PASS only exercised default-limit and `--limit N` queries, not the `--limit 0` edge case). Next Slot C candidate: surface #7 (Safety CVE patterns, ruleset load, shell filters), last tested 2026-10-08 — now the oldest testable row, ahead of the #6/#30 tie at 2026-10-10. #20 (Ollama) stays untestable (binary absent) — confirmed again this pass (`which ollama` exit 1).
+- No new flakes observed; FLAKE-001 not relevant this pass (`suggest` is a fully local static matcher — no model download, no backend dispatch).
+
+---
+
 ## 2026-12-04 — Scheduled run (Slot A + Slot C, Slot B none)
 
 **Trigger**: scheduled cron (daily QA routine).
