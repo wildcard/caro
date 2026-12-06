@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-05
+**Last updated**: 2026-12-06
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -95,6 +95,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-03 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
 | 2026-12-04 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
 | 2026-12-05 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
+| 2026-12-06 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
 
 ---
 
@@ -110,7 +111,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 4 | `caro shell-init bash/zsh/fish` | shell-integration | 2026-12-01 | PASS | — |
 | 5 | `caro init` setup wizard (--minimal, --force) | cli | 2026-12-02 | FAIL (bare `caro init` on a fresh install never reaches the interactive wizard — the telemetry first-run consent writes `config.toml` first, so `needs_setup()` is already false; `--minimal` and `--force` themselves work as documented) | [#1805](https://github.com/wildcard/caro/issues/1805) |
 | 6 | Safety validation unit tests (cargo test safety) | safety | 2026-10-10 | PASS | — (38 tests PASS in Slot B, up from 19 in May; fix(safety) #1535) |
-| 7 | Safety CVE patterns (ruleset load, shell filters) | safety | 2026-10-08 | PASS | — |
+| 7 | Safety CVE patterns (ruleset load, shell filters) | safety | 2026-12-06 | PASS | — |
 | 8 | Full library test suite (cargo test --lib) | cli | 2026-12-04 | PASS | — (768 tests PASS, 1 ignored, up from 597 on 2026-09-07; no regressions) |
 | 9 | CaroML: `caro new / check / list / jobs` | cli | 2026-12-03 | FAIL (`new`, `list` and `jobs` all PASS, including `jobs` on a correctly-shaped Carofile with `USE`/`JOB`/`RUN`; `check` always uses the task-file grammar, so it rejects that same valid Carofile on its first `USE` line — `check` has no working path for Carofiles) | [#1806](https://github.com/wildcard/caro/issues/1806) |
 | 10 | `caro ai --once` scripted conversational mode | ai | 2026-11-30 | FAIL | #1269 (CPU stub; #1673, #1735, #1760 and #1763 are its duplicates), #1272, #1408 (open) |
@@ -249,3 +250,4 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 - **2026-12-03**: exercised #9 (FAIL, #1806). With the 2026-05-07 tie now fully cleared (#4/#5/#9 all retested) and #20 (Ollama) still untestable (binary absent), the oldest *testable* row is now #8 (`cargo test --lib`, last tested 2026-09-07) — recommend #8 as the next Slot C candidate, ahead of #13 (2026-09-27), #7 (2026-10-08), and #6/#30 (2026-10-10).
 - **2026-12-04**: exercised #8 (PASS, 768/768, 1 ignored — no regression from the 2026-09-07 597-test baseline). Next Slot C candidate: #13 (`caro suggest`), last tested 2026-09-27 — now the oldest testable row. #20 (Ollama) stays untestable (binary absent).
 - **2026-12-05**: exercised #13 (FAIL, #1807 — `--limit 0` edge case; the 2026-09-27 PASS only covered default-limit and `--limit N` queries). Next Slot C candidate: #7 (Safety CVE patterns, ruleset load, shell filters), last tested 2026-10-08 — now the oldest testable row, ahead of the #6/#30 tie at 2026-10-10. #20 (Ollama) stays untestable (binary absent).
+- **2026-12-06**: exercised #7 (PASS). Built the release binary with `--features embedded-cpu,cve-rules` (the Slot A build omits `cve-rules`, so this surface needs its own build) and ran both `cve_enforcement.rs` e2e tests and the `safety::cve_patterns` unit tests (ruleset-load, risk/shell parsing, cross-shell filter) — all green. Live-probed both real rules in `data/cve_rules/` (CVE-2021-3156, CVE-2024-3094) through `caro guard test`, which runs a literal command straight through the validator with no LLM generation step: all 4 documented `Block` cases denied Critical with the correct `cve-*` pattern id, both documented `Allow` cases passed clean. Gap noted, not filed: both shipped CVE rules are `shell_specific: null` (cross-shell), so no live rule exercises the `Some(shell)` branch of `get_cve_compiled_patterns_for_shell` — only the unit test's synthetic (and self-described "vacuously true" when empty) case does. Not a product bug, just an untested branch; revisit if a shell-specific CVE rule is ever added. Also reconfirmed the known `caro guard test <cmd> --output json` arg-swallowing behavior (already tracked as #1697) while probing — no new issue. Next Slot C candidate: the #6/#30 tie at 2026-10-10 (lowest # first → #6, Safety validation unit tests). #20 (Ollama) stays untestable (binary absent).
