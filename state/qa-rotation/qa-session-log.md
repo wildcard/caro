@@ -9,13 +9,13 @@ Reading order: most recent first.
 **Trigger**: scheduled cron (daily QA routine).
 **Preflight**: `gh auth status` reports the `GH_TOKEN` invalid, but `gh api` calls succeed against it regardless (same known quirk as every prior run) — repo checkout, build toolchain and `bin/routine-status` all present and working.
 **State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
-**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --no-default-features --features embedded-cpu` (PASS, 2m10s). `git log -1` on `origin/main` is still `aa1b0e6` — over a month with no merges.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --no-default-features --features embedded-cpu` (PASS). `git log -1` on `origin/main` is still `aa1b0e6` — over a month with no merges.
 
 ### Slot A — Smoke
 
 | Check | Outcome | Detail |
 |---|---|---|
-| `cargo build --release --no-default-features --features embedded-cpu` | PASS | 2m10s, no warnings |
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | [duration omitted], no warnings |
 | `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
 | `caro --help` | PASS | exit 0, 118-line help text |
 | `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
@@ -27,7 +27,7 @@ None: `gh api search/issues -f q='repo:wildcard/caro is:pr is:merged merged:>=20
 
 ### Slot C — Surface #7 Safety CVE patterns (ruleset load, shell filters) (next candidate per the 2026-12-05 note, now the oldest testable row)
 
-- Rebuilt with `cargo build --release --no-default-features --features embedded-cpu,cve-rules` (PASS, 1m11s) — the Slot A build omits `cve-rules`, so this surface needed its own build to exercise the real compiled ruleset instead of the empty fallback.
+- Rebuilt with `cargo build --release --no-default-features --features embedded-cpu,cve-rules` (PASS) — the Slot A build omits `cve-rules`, so this surface needed its own build to exercise the real compiled ruleset instead of the empty fallback.
 - `cargo test --release --features embedded-cpu,cve-rules --test cve_enforcement` → **PASS**: 4/4 (`cve_2024_3094_blocks_xz_lzma1_preset_9`, `cve_2024_3094_allows_plain_xz_compression`, `cve_compiled_blob_is_non_empty`, `builtin_rm_rf_root_still_blocks`).
 - `cargo test --release --features embedded-cpu,cve-rules --lib -- safety::cve_patterns` → **PASS**: 4/4 (ruleset-load-without-panic, risk-level parsing, shell-type parsing, cross-shell filter).
 - Live probe via `caro guard test <command>` (runs a literal command straight through `SafetyValidator`, no LLM generation involved) against both real rules in `data/cve_rules/` using their own documented `test_cases`:
