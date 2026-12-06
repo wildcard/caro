@@ -4,6 +4,50 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-06 — Scheduled run (Slot A + Slot C, Slot B none)
+
+**Trigger**: scheduled cron (daily QA routine).
+**Preflight**: `gh auth status` reports the `GH_TOKEN` invalid, but `gh api` calls succeed against it regardless (same known quirk as every prior run) — repo checkout, build toolchain and `bin/routine-status` all present and working.
+**State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --no-default-features --features embedded-cpu` (PASS, 2m10s). `git log -1` on `origin/main` is still `aa1b0e6` — over a month with no merges.
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | 2m10s, no warnings |
+| `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
+| `caro --help` | PASS | exit 0, 118-line help text |
+| `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
+| `caro -p 'list files in current directory' --dry-run` | PASS | static matcher → `ls -la`; telemetry consent shown on fresh sandbox (declined via `</dev/null` EOF); no model download needed |
+
+### Slot B — Recent diff
+
+None: `gh api search/issues -f q='repo:wildcard/caro is:pr is:merged merged:>=2026-11-02'` returns the same 5 PRs already covered in every log since 2026-11-02 (#1740, #1737, #1716, #1710, #1706; total_count 5). Newest merge is still #1740 (2026-11-02), matching the tested revision `aa1b0e6`.
+
+### Slot C — Surface #7 Safety CVE patterns (ruleset load, shell filters) (next candidate per the 2026-12-05 note, now the oldest testable row)
+
+- Rebuilt with `cargo build --release --no-default-features --features embedded-cpu,cve-rules` (PASS, 1m11s) — the Slot A build omits `cve-rules`, so this surface needed its own build to exercise the real compiled ruleset instead of the empty fallback.
+- `cargo test --release --features embedded-cpu,cve-rules --test cve_enforcement` → **PASS**: 4/4 (`cve_2024_3094_blocks_xz_lzma1_preset_9`, `cve_2024_3094_allows_plain_xz_compression`, `cve_compiled_blob_is_non_empty`, `builtin_rm_rf_root_still_blocks`).
+- `cargo test --release --features embedded-cpu,cve-rules --lib -- safety::cve_patterns` → **PASS**: 4/4 (ruleset-load-without-panic, risk-level parsing, shell-type parsing, cross-shell filter).
+- Live probe via `caro guard test <command>` (runs a literal command straight through `SafetyValidator`, no LLM generation involved) against both real rules in `data/cve_rules/` using their own documented `test_cases`:
+  - CVE-2021-3156 (`sudoedit -s` trailing-backslash heap overflow): `sudoedit -s \` → **PASS** (deny, Critical, `cve-2021-3156`); `sudoedit -s AAAA…\` → **PASS** (deny, Critical, `cve-2021-3156`); `sudoedit /etc/hosts` → **PASS** (allow, Safe); `sudo vim /etc/hosts` → **PASS** (allow, Safe).
+  - CVE-2024-3094 (xz backdoor trigger): `xz --lzma1=preset=9 file.txt` → **PASS** (deny, Critical, `cve-2024-3094`); `xz -z file.txt` → **PASS** (allow, Safe).
+  - All 6 outcomes matched the YAML `test_cases` exactly.
+- Noted, not filed: `caro guard test <cmd> --output json` doesn't switch to JSON — the trailing flag gets absorbed into the variadic `<COMMAND>...` arg instead of being parsed as `--output`. This reproduces the already-open duplicate **#1697** (`caro guard test swallows a trailing --output json`), so no new issue. Dropping `--output json` (plain text mode) made the probe itself reliable.
+- Coverage gap noted, not filed: both shipped CVE rules (`CVE-2021-3156`, `CVE-2024-3094`) are `shell_specific: null`, so no live rule exercises the `Some(shell)` branch of `get_cve_compiled_patterns_for_shell` — only the lib unit test's synthetic case does, and that test's own comment calls it "vacuously true" when (as here) no CVE rule is shell-specific. This is a testing-surface limitation, not a product defect; revisit once a shell-specific CVE rule ships.
+
+### Findings
+
+None. No new issue filed this run — surface #7 is a clean PASS across unit tests, e2e tests, and a live binary probe.
+
+### Followups
+
+- Coverage matrix: surface #7 now tested 2026-12-06 (PASS). Next Slot C candidate: the #6/#30 tie at 2026-10-10 — lowest # first, so #6 (Safety validation unit tests, `cargo test safety`). #20 (Ollama) stays untestable (binary absent) — `which ollama` still exit 1.
+- No new flakes observed; FLAKE-001 not relevant this pass (CVE validation is fully local, pattern-matching only — no model download, no backend dispatch).
+
+---
+
 ## 2026-12-05 — Scheduled run (Slot A + Slot C, Slot B none)
 
 **Trigger**: scheduled cron (daily QA routine).
