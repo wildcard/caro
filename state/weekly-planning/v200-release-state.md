@@ -1,26 +1,29 @@
 # v2.0.0 Release State
 
-**Last Updated**: 2026-10-05 (weekly planning agent run)
+**Last Updated**: 2026-12-07 (weekly planning agent run)
 **Routine ID**: `trig_01KTFtDwFfs4xHiJ2JVbCgEV`
 **Schedule**: Every Monday at 09:00 AM PDT (16:00 UTC)
 **Manage at**: https://claude.ai/code/routines/trig_01KTFtDwFfs4xHiJ2JVbCgEV
 
 ## Current Status
 
-**Completion**: 61.7% (29/47 GitHub milestone items)
+**Completion**: 58.0% (29/50 GitHub milestone items: 21 open, 29 closed)
 **Core feature completion**: 0% (0/5 gantt features implemented)
-**Open blockers**: 4 identified
-**Target release**: June 30, 2026 → **97 DAYS OVERDUE**
+**Open blockers**: 3 identified (milestone-alignment gap resolved this run)
+**Target release**: June 30, 2026 → **160 DAYS OVERDUE**
 **Status**: BLOCKED — requires target date reset (owner input)
 
 ## Blockers
 
 1. **Validation discipline (CRITICAL)** — All 5 core features need 20 user interviews each;
-   current count is 0/20 across all five features
-2. **Release date passed** — June 30, 2026 target; now October 5, 2026
-3. **PR #1482 unmerged** — Sept-28 planning PR still open (7 days), docs-only safe to merge
-4. **Target date reset deferred** — D1 (July 12) settled scope (v1.5.0 shipped; v2.0.0 stays
+   current count is 0/20 across all five features (`docs/discovery/transcripts/` still empty)
+2. **Release date passed** — June 30, 2026 target; now December 7, 2026 (160 days overdue)
+3. **Target date reset deferred** — D1 (July 12) settled scope (v1.5.0 shipped; v2.0.0 stays
    gated for the 5 features; Option B rejected). Only date reset outstanding; D1 default is Q4 2026.
+
+Resolved since last run: PR #1482 (Sept-28 planning PR) is now closed, no action needed.
+Milestone-alignment gap (below) is also resolved — #1151/#1152/#1075 all carry the v2.0.0
+milestone now.
 
 ## Core Feature Issues
 
@@ -53,10 +56,13 @@ distributed-autonomy features).
 
 ## Milestone Alignment Gaps
 
-Issues referencing v2.0.0 in body but NOT assigned to GitHub milestone #3:
-- #1151 (Self-Healing) — needs milestone assignment
-- #1152 (Local Context Indexing) — needs milestone assignment
-- #1075 (Dogma Rule Engine) — needs milestone assignment
+**Resolved 2026-12-07**: #1151, #1152, and #1075 are now all confirmed assigned to
+GitHub milestone #3 (`gh api repos/wildcard/caro/issues?milestone=3` lists all three
+as open). No alignment gap remains.
+
+New research-only items tracked since the last run: `guard-policy-dsl` (#1692, open)
+and `caro-control-plane` (#1693, open) — both already have tracking issues, so no
+new issues were created this run.
 
 ## Weekly Reports
 
@@ -64,8 +70,16 @@ Issues referencing v2.0.0 in body but NOT assigned to GitHub milestone #3:
 |------|--------|----|
 | 2026-05-25 | `.claude/memory/v200-weekly-report-2026-05-25.md` | #1173 (closed unmerged Jul 12) |
 | 2026-07-06 | `.claude/memory/v200-weekly-report-2026-07-06.md` | n/a (direct commit) |
-| 2026-09-28 | `.claude/memory/v200-weekly-report-2026-09-28.md` | #1482 (open, 7d) |
-| 2026-10-05 | `.claude/memory/v200-weekly-report-2026-10-05.md` | This run |
+| 2026-09-28 | `.claude/memory/v200-weekly-report-2026-09-28.md` | #1482 (closed unmerged) |
+| 2026-10-05 | `state/weekly-planning/2026-10-05-weekly-demo.md` | n/a (state, no PR) |
+| 2026-11-02 | `state/weekly-planning/2026-11-02-weekly-demo.md` | n/a (state, no PR) |
+| 2026-11-30 | `state/weekly-planning/2026-11-30-weekly-demo.md` | n/a (state, no PR) |
+| 2026-12-07 | `state/weekly-planning/2026-12-07-weekly-demo.md` | This run |
+
+Note: #1769 ("chore(v2.0.0): weekly planning report 2026-11-16") is an open PR left
+over from before this routine moved to state-based storage (CONTRACT.md §5). This
+run does not open PRs for reports and did not close #1769; it needs a human or a
+scoped follow-up to close.
 
 ## Notes
 
