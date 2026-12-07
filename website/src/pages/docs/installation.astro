@@ -15,11 +15,11 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 
   <h2>Quick Install (Recommended)</h2>
 
-  <p>Install Caro with our install script:</p>
-  <pre><code>curl -fsSL https://caro.sh/install.sh | sh</code></pre>
+  <p>Install Caro with our install script. It needs <code>bash</code>:</p>
+  <pre><code>bash &lt;(curl --proto '=https' --tlsv1.2 -sSfL https://setup.caro.sh)</code></pre>
 
   <p>Or if you prefer wget:</p>
-  <pre><code>wget -qO- https://caro.sh/install.sh | sh</code></pre>
+  <pre><code>bash &lt;(wget -nv -O- https://setup.caro.sh)</code></pre>
 
   <h2>Package Managers</h2>
 
@@ -27,35 +27,41 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   <pre><code>brew install wildcard/tap/caro</code></pre>
 
   <h3>Cargo (All Platforms)</h3>
-  <pre><code>cargo install cmdai</code></pre>
+  <pre><code>cargo install caro</code></pre>
 
   <h2>Manual Installation</h2>
 
-  <p>Download the latest release for your platform from
-    <a href="https://github.com/wildcard/caro/releases">GitHub Releases</a>:
+  <p>Download the binary for your platform from
+    <a href="https://github.com/wildcard/caro/releases/latest">the latest GitHub Release</a>.
+    Each asset is named <code>caro-&lt;version&gt;-&lt;platform&gt;</code>, with a
+    matching <code>.sha256</code> checksum file:
   </p>
   <ul>
-    <li><strong>macOS (Apple Silicon)</strong>: <code>caro-darwin-arm64</code></li>
-    <li><strong>macOS (Intel)</strong>: <code>caro-darwin-x86_64</code></li>
-    <li><strong>Linux (x86_64)</strong>: <code>caro-linux-x86_64</code></li>
-    <li><strong>Linux (ARM64)</strong>: <code>caro-linux-arm64</code></li>
-    <li><strong>Windows</strong>: <code>caro-windows-x86_64.exe</code></li>
+    <li><strong>macOS (Apple Silicon)</strong>: <code>caro-1.5.0-macos-silicon</code></li>
+    <li><strong>macOS (Intel)</strong>: <code>caro-1.5.0-macos-intel</code></li>
+    <li><strong>Linux (x86_64)</strong>: <code>caro-1.5.0-linux-amd64</code></li>
+    <li><strong>Linux (ARM64)</strong>: <code>caro-1.5.0-linux-arm64</code></li>
+    <li><strong>Windows</strong>: <code>caro-1.5.0-windows-amd64.exe</code></li>
   </ul>
 
   <h3>macOS/Linux</h3>
-  <pre><code># Download the binary
-curl -LO https://github.com/wildcard/caro/releases/latest/download/caro-darwin-arm64
+  <pre><code># Pick the version and platform (see the list above)
+VERSION=1.5.0
+PLATFORM=macos-silicon
+
+# Download the binary
+curl -fLO https://github.com/wildcard/caro/releases/download/v$VERSION/caro-$VERSION-$PLATFORM
 
 # Make it executable
-chmod +x caro-darwin-arm64
+chmod +x caro-$VERSION-$PLATFORM
 
 # Move to your PATH
-sudo mv caro-darwin-arm64 /usr/local/bin/caro</code></pre>
+sudo mv caro-$VERSION-$PLATFORM /usr/local/bin/caro</code></pre>
 
   <h2>Verify Installation</h2>
 
   <pre><code>$ caro --version
-caro 0.1.0</code></pre>
+caro 1.5.0</code></pre>
 
   <h2>First-Time Setup</h2>
 
