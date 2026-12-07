@@ -39,6 +39,12 @@ the merge steward's review finds nothing blocking. This replaces
 only. Every other PR still needs the maintainer's decision, which the merge
 steward requests in one batch.
 
+A PR is not low-risk if it touches any path that `policy.yaml` marks
+`auto_dispatch: false`, with one exception: a dependabot patch or minor bump
+that changes only dependency versions in `Cargo.toml` / `Cargo.lock` (its
+`deps_only` constraint), which the maintainer's decision covers. Bumps to
+`.github/workflows/**` (GitHub Actions versions) always go to the maintainer.
+
 ## Human gates
 
 Merges outside the low-risk class, releases and tags, fork CI approval, safety
