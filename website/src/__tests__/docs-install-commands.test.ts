@@ -34,6 +34,14 @@ describe('/docs/installation install commands (#1786)', () => {
     expect(page).not.toMatch(/\|\s*sh\b/);
   });
 
+  it('fails loudly when a download fails', () => {
+    // curl without -f saves a 404 page and exits 0; wget -q hides the error.
+    for (const [cmd] of page.matchAll(/^.*\bcurl\b.*$/gm)) {
+      expect(cmd).toMatch(/\s-[a-zA-Z]*f/);
+    }
+    expect(page).not.toMatch(/wget\s+-q/);
+  });
+
   it('installs the caro crate, not the old cmdai crate', () => {
     expect(page).toContain('cargo install caro');
     expect(page).not.toMatch(/cargo install cmdai/);

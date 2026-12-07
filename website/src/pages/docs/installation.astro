@@ -19,7 +19,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   <pre><code>bash &lt;(curl --proto '=https' --tlsv1.2 -sSfL https://setup.caro.sh)</code></pre>
 
   <p>Or if you prefer wget:</p>
-  <pre><code>bash &lt;(wget -qO- https://setup.caro.sh)</code></pre>
+  <pre><code>bash &lt;(wget -nv -O- https://setup.caro.sh)</code></pre>
 
   <h2>Package Managers</h2>
 
@@ -50,7 +50,7 @@ VERSION=1.5.0
 PLATFORM=macos-silicon
 
 # Download the binary
-curl -LO https://github.com/wildcard/caro/releases/download/v$VERSION/caro-$VERSION-$PLATFORM
+curl -fLO https://github.com/wildcard/caro/releases/download/v$VERSION/caro-$VERSION-$PLATFORM
 
 # Make it executable
 chmod +x caro-$VERSION-$PLATFORM
