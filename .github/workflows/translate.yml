@@ -54,7 +54,10 @@ jobs:
       needs.check-secrets.outputs.has-openai == 'true' ||
       needs.check-secrets.outputs.has-anthropic == 'true' ||
       github.event.inputs.backend == 'libretranslate'
-    runs-on: ubuntu-latest
+    # Pinned (#1701): playwright-chromium has no Chromium for ubuntu-latest
+    # (Ubuntu 26.04), so the workspace install fails. Revert to ubuntu-latest
+    # once it does.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         locale: [es, fr, pt, de, he, ar, uk, ru, ja, ko, hi, ur, fil, id]
