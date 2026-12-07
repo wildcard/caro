@@ -1,0 +1,59 @@
+name: Agent-ready task
+description: A scoped change an agent can implement without asking questions (maintainers and routines)
+title: "[agent-task] "
+labels: ["ready-for-agent"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An issue carries `ready-for-agent` only when every required field below is filled.
+        The queue implementer picks these up one at a time and opens a PR; the merge steward reviews it.
+        Safety patterns, security policy, releases and publishing workflows are never agent tasks: use the matching template instead.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Intended behavior
+      description: What should be true after the change, in user-visible terms.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable statements. Each one should map to a test or a command with expected output.
+      placeholder: |
+        - [ ] `caro suggest --limit 0 "list files"` prints an error and exits 2
+        - [ ] A regression test in tests/ fails on main and passes with the fix
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Repro command
+      description: Exact commands that show the current behavior, with the revision they ran on.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Allowed scope
+      description: Files or modules the change may touch. Anything outside needs a new issue.
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options:
+        - "XS (under 20 lines)"
+        - "S (under 100 lines)"
+        - "M (under 300 lines)"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Non-goals and notes
+    validations:
+      required: false
