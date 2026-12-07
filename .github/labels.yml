@@ -65,6 +65,14 @@
   color: "ededed"
   description: "Needs initial triage and labeling"
 
+- name: "ready-for-agent"
+  color: "0e8a16"
+  description: "Meets the readiness bar in .claude/automation/FACTORY.md; the queue implementer may pick it up"
+
+- name: "needs-human"
+  color: "e11d48"
+  description: "Requires human review or intervention"
+
 - name: "stale"
   color: "fef2c0"
   description: "No recent activity"

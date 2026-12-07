@@ -423,7 +423,7 @@ pr_management:
     max_pings: 2
 
   merge:
-    auto_merge: false  # Require manual merge
+    auto_merge: false  # Require manual merge, except the low-risk class in .claude/automation/FACTORY.md (maintainer decision 2026-12-07)
     require_approvals: 1
     require_ci_pass: true
     squash_commits: true
