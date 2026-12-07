@@ -4,6 +4,45 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-07 — Scheduled run (Slot A + Slot C, Slot B none)
+
+**Trigger**: scheduled cron (daily QA routine).
+**Preflight**: `gh auth status` reports the `GH_TOKEN` invalid, but `gh api` calls succeed against it regardless (same known quirk as every prior run) — repo checkout, build toolchain and `bin/routine-status` all present and working. `which shellcheck` is absent (SessionStart hook flagged it), irrelevant to this routine (no shell-script linting in scope).
+**State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --no-default-features --features embedded-cpu` (PASS, 2m35s). `git log -1` on `origin/main` is still `aa1b0e6` — over a month with no merges.
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | 2m35s, no warnings |
+| `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
+| `caro --help` | PASS | exit 0, 118-line help text |
+| `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
+| `caro -p 'list files in current directory' --dry-run` | PASS | static matcher → `ls -la`; telemetry consent shown on fresh sandbox (declined via `</dev/null` EOF); no model download needed |
+
+### Slot B — Recent diff
+
+None: `gh api repos/wildcard/caro/pulls -X GET -f state=closed -f sort=updated -f direction=desc -f per_page=30` shows the newest merge is still #1740 (2026-11-02, `merged_at` 07:04:15Z), matching the tested revision `aa1b0e6`. (The unscoped `search/issues` endpoint used in prior runs is now rejected by this session's GitHub access — "sessions are bound to their configured repositories" — so this run used the repo-scoped `pulls` endpoint instead; same result as every run since 2026-11-02.)
+
+### Slot C — Surface #6 Safety validation unit tests (cargo test safety) (next candidate per the 2026-12-06 note, clearing the #6/#30 tie at 2026-10-10)
+
+- `cargo test --release --no-default-features --features embedded-cpu safety` → **PASS**: 80 tests passed, 0 failed, across the lib (`safety::*`, `caroml::validators::safety::*`, `evaluation::evaluators::safety::*`, `telemetry::redaction::*`, `prompts::risk_judge::*` — 57 tests) and every integration-test binary whose contents match `safety` (`safety_validator_contract`, `smoke_tests`, `system_integration`, `website_claims`, `vllm_backend_contract`, and others with 0-23 matches each).
+- Ignored tests (all pre-existing, documented, none new): `test_safety_level_configuration` ("Test expectations don't match implementation - all safety levels currently block rm -f *.log uniformly"), `test_safety_validation_integration`/`test_safety_validation` (GGUF model required / Metal unsupported in CI), `test_safety_confirmation_required` ("Safety validation contract not fully implemented yet"), `test_safety_validator_integration` (no reason string), `test_dangerous_command_safety_blocking` (no reason string). Matches the same ignore set logged on prior passes of this surface — no regression.
+- No crate-specific CVE-rules build needed this time (unlike surface #7 on 2026-12-06) — the `safety` filter matches plenty of lib/integration coverage without the `cve-rules` feature.
+
+### Findings
+
+None. No new issue filed this run — surface #6 is a clean PASS, same ignore set as prior passes, no regression.
+
+### Followups
+
+- Coverage matrix: surface #6 now tested 2026-12-07 (PASS, 80/80, up from 38 at 2026-10-10 — likely a counting-method difference, not new tests, since the filter now also matches CaroML/evaluation/telemetry modules not counted before). Next Slot C candidate: #30 (`caro --verbose` timing output), the remaining half of the 2026-10-10 tie, last tested 2026-10-10. #20 (Ollama) stays untestable (binary absent) — confirmed again this pass (`which ollama` exit 1).
+- No new flakes observed; FLAKE-001 not relevant this pass (safety test suite is fully local — no model download, no backend dispatch).
+- Noted, not filed: the unscoped `gh api search/issues`/`search/code` path this session's GitHub access previously allowed now returns `403` ("sessions are bound to their configured repositories"). Not a caro defect — a GitHub-access-scoping change on this session, worked around with the repo-scoped `pulls` endpoint. Flagging in case a future run needs the same workaround.
+
+---
+
 ## 2026-12-06 — Scheduled run (Slot A + Slot C, Slot B none)
 
 **Trigger**: scheduled cron (daily QA routine).
