@@ -38,6 +38,7 @@ gh label create "refactor" --description "Code refactoring without behavior chan
 gh label create "performance" --description "Performance optimization" --color "7057ff"
 gh label create "testing" --description "Test coverage expansion" --color "1d76db"
 gh label create "tooling" --description "Development tools and infrastructure" --color "bfdadc"
+gh label create "ready-for-agent" --description "Spec is complete (acceptance criteria + repro); the queue implementer may pick it up" --color "0e8a16"
 
 # Technical Areas
 gh label create "safety" --description "Command safety and validation" --color "d73a4a"
@@ -294,6 +295,11 @@ lane/distribution + expert + tooling
 ---
 
 ## Special Label Meanings
+
+### `ready-for-agent`
+- The issue meets the readiness bar in `.claude/automation/FACTORY.md`
+- Applied by a maintainer or the queue implementer, never by the issue form
+- Never on safety-pattern, security-policy, release, workflow or refuse-listed paths
 
 ### `help-wanted`
 - Extra visibility for important issues

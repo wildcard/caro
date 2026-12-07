@@ -1,12 +1,12 @@
 name: Agent-ready task
 description: A scoped change an agent can implement without asking questions (maintainers and routines)
 title: "[agent-task] "
-labels: ["ready-for-agent"]
+labels: ["needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        An issue carries `ready-for-agent` only when every required field below is filled.
+        A maintainer or the queue implementer adds `ready-for-agent` after checking the readiness bar in .claude/automation/FACTORY.md; filling the form does not apply it.
         The queue implementer picks these up one at a time and opens a PR; the merge steward reviews it.
         Safety patterns, security policy, releases and publishing workflows are never agent tasks: use the matching template instead.
   - type: textarea
