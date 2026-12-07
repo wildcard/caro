@@ -402,7 +402,18 @@ fn e2e_json_output_format() {
 
 /// E2E-B2: YAML Output Format Test
 /// Verifies that --output yaml produces valid YAML
+///
+/// Quarantined (weekly flaky-test scan, 2026-12-07): flaked at 8.3% (2/24
+/// Extended Tests runs this week) on the TinyLlama and Qwen 0.5B legs.
+/// Root cause: `AgentLoop`'s hardcoded 15s timeout (src/agent/mod.rs) gives
+/// repair only `timeout / 2` = 7.5s; under CI load the initial generation
+/// occasionally eats that whole budget before validation even runs, so the
+/// "Timeout approaching, skipping repair" branch fires and the command
+/// fails validation with no chance to self-correct. Re-enable once the
+/// repair-timeout budget is fixed or made configurable for CI (tracked:
+/// open an issue referencing this PR).
 #[test]
+#[ignore = "flaky: races AgentLoop's repair-timeout budget under CI load, see test doc comment"]
 fn e2e_yaml_output_format() {
     let runner = CliTestRunner::new();
     // Note: Flags must come BEFORE trailing args with unquoted prompts
