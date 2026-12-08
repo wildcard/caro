@@ -64,10 +64,15 @@ fn readme_shell_integration_commands_print_a_script() {
             words.join(" "),
             String::from_utf8_lossy(&out.stderr)
         );
+        // `caro shell-init <shell>` starts with this header; checking it
+        // catches a command that exits 0 but prints something else.
+        let marker = format!("# caro shell integration ({})", words[words.len() - 1]);
+        let stdout = String::from_utf8_lossy(&out.stdout);
         assert!(
-            !out.stdout.is_empty(),
-            "README snippet `{}` printed no script",
-            words.join(" ")
+            stdout.starts_with(&marker),
+            "README snippet `{}` did not print the {} integration script",
+            words.join(" "),
+            words[words.len() - 1]
         );
     }
 }
