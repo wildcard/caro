@@ -308,17 +308,17 @@ For the best experience, add caro's shell integration to your shell configuratio
 
 **zsh** - Add to `~/.zshrc`:
 ```bash
-eval "$(caro init zsh)"
+eval "$(caro shell-init zsh)"
 ```
 
 **bash** - Add to `~/.bashrc`:
 ```bash
-eval "$(caro init bash)"
+eval "$(caro shell-init bash)"
 ```
 
 **fish** - Add to `~/.config/fish/config.fish`:
 ```fish
-caro init fish | source
+caro shell-init fish | source
 ```
 
 After adding the integration, restart your shell or run `source ~/.zshrc` (or equivalent).
