@@ -4,6 +4,45 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-08 — Scheduled run (Slot A + Slot C, Slot B none)
+
+**Trigger**: scheduled cron (daily QA routine).
+**Preflight**: repo checkout, `cargo`/`gh`/`git` binaries, and `bin/routine-status` all present and working. `gh auth status` reports the `GH_TOKEN` invalid, but `gh api` calls succeed against it regardless (same known quirk as every prior run). SessionStart hook flags `shellcheck` missing — irrelevant to this routine (no shell-script linting in scope).
+**State source**: `state/qa-rotation/` on `automation/routine-status`, restored via `bin/routine-status state get` (all four files returned exit 0 — prior state, not a first run).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built fresh with `cargo build --release --no-default-features --features embedded-cpu` (PASS). `origin/main` is still `aa1b0e6` — over a month with no merges.
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | clean build, binary at `target/release/caro` |
+| `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)` |
+| `caro --help` | PASS | exit 0, subcommands listed cleanly |
+| `caro doctor` | PASS | advisory: no model yet, Ollama not installed, guard hook not installed, proxy detected; exit 0 |
+| `caro -p 'list files' --dry-run` | PASS | static matcher → `ls -la`; telemetry consent shown on fresh sandbox (declined via `</dev/null` EOF); no model download needed |
+
+### Slot B — Recent diff
+
+None: `gh api repos/wildcard/caro/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=30` shows the newest merge is still #1740 (2026-11-02, `merged_at` 07:04:15Z), matching the tested revision `aa1b0e6`.
+
+### Slot C — Surface #30 `caro --verbose` timing output (next candidate per the 2026-12-07 note, clearing the #6/#30 tie at 2026-10-10)
+
+- `caro -p 'list files' --dry-run --verbose` → **PASS**: debug footer shows `Backend: static-matcher, Model: qwen2.5-coder-1.5b-instruct-q4_k_m, Confidence: 1.00, Safety: Moderate` and `Generated in 32ms using static-matcher backend`.
+- `caro -p 'list files' --dry-run --verbose --output json` → **PASS**: JSON adds `debug_info`, `generation_details`, and a structured `timing_info: {generation_time_ms, execution_time_ms, total_time_ms}` block; all fields populated and consistent with the text-mode footer.
+- Checked `"executed": true` alongside `"dry_run": true` in the JSON — not a bug: `src/cli/mod.rs:79-86` documents `executed` as "passed safety checks and may run", distinct from whether it actually ran (`exit_code.is_some()` is the real run signal, per the code comment referencing #1217). Confirmed this is intentional, not a new finding.
+- `caro -p 'find all python files modified today' --dry-run --verbose` (a second, differently-worded static-matcher hit) → **PASS**: same debug-footer shape, confirms the field format holds across prompts, not just the one canonical smoke query.
+
+### Findings
+
+None. No new issue filed this run — surface #30 is a clean PASS, consistent with the 2026-10-10 baseline.
+
+### Followups
+
+- Coverage matrix: surface #30 now tested 2026-12-08 (PASS). With the #6/#30 tie now fully cleared, the oldest testable row is #3 (Telemetry consent persistence across invocations, last tested 2026-10-11) — recommend #3 as the next Slot C candidate, ahead of #11 (2026-10-19), #17 (2026-11-11) and #18 (2026-11-12). #20 (Ollama) stays untestable (binary absent) — confirmed again this pass (`which ollama` exit 1).
+- FLAKE-001: not triggered this pass — `--dry-run` was served by the static matcher with no model download attempted.
+
+---
+
 ## 2026-12-07 — Scheduled run (Slot A + Slot C, Slot B none)
 
 **Trigger**: scheduled cron (daily QA routine).
