@@ -63,10 +63,10 @@ jobs:
 
           # Don't lock issues with these labels
           exclude-issue-created-before: ''
-          exclude-issue-labels: 'keep-open,pinned'
+          exclude-any-issue-labels: 'keep-open, pinned'
 
-          # Process limit per run
-          process-only: 100
+          # Thread types to process (v6 takes a list of types, not a count)
+          process-only: 'issue, pr'
 
           # Log output for debugging
           log-output: true
