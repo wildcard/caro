@@ -4,6 +4,51 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-09 — Scheduled run (Slot A + Slot B none + Slot C #3)
+
+**Trigger**: scheduled cron (daily QA routine).
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-vwrnu1`; `cargo`, `gh`, `rustc`, `python3` present; `bin/routine-status` works. `gh auth status` reports the `GH_TOKEN` invalid, but `gh api repos/wildcard/caro` succeeds (known quirk). SessionStart hook flags `shellcheck` missing; irrelevant to this routine.
+**State source**: `state/qa-rotation/` restored with `bin/routine-status state get` (all four files exit 0, so prior state, not a first run).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`, built with `cargo build --release --no-default-features --features embedded-cpu` (PASS, 2m 41s). `origin/main` is still `aa1b0e6`.
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| release build (embedded-cpu) | PASS | Finished in 2m 41s |
+| `caro --version` | PASS | `caro 1.5.0 (aa1b0e6 2026-11-02)`, rc 0 |
+| `caro --help` | PASS | rc 0, 118 lines |
+| `caro doctor` | PASS | rc 0; advisory only: no model yet, Ollama not installed, guard hook not installed |
+| `caro -p 'list files' --dry-run` | PASS | rc 0; static matcher gave `ls -la`; no model download |
+
+### Slot B — Recent diff
+
+None. `gh api search/issues` with `is:pr is:merged merged:>2026-11-02` returned 0. `git rev-list --count aa1b0e6..origin/main` returned 0.
+
+### Slot C — Surface #3 telemetry consent persistence (oldest testable row, 2026-10-11)
+
+Used isolated HOME dirs in the scratchpad. Each case ran `caro -p 'list files' --dry-run`.
+- Run 1 with stdin at EOF: banner shown, consent declined, `[telemetry] enabled = false, first_run = false` written. Run 2: no banner, no prompt. **PASS** (decline persists).
+- Pty run, answer `y`: `enabled = true` written. Run 2 (non-TTY): no banner, no prompt. **PASS** (accept persists).
+- Pty run, Ctrl-C at prompt: process exits by SIGINT, no config written, prompt shows again on the next run. **PASS** (abort does not persist).
+- Design note, not filed: an EOF answer on a non-interactive first run disables telemetry for good. That matches the existing decline path and the prior runs' notes, so it is treated as expected.
+
+### Findings
+
+None. No issue filed. No bug reproduced with prior passing evidence, so no regression issue.
+
+### Gaps
+
+- Surface #20 (Ollama) not run: `ollama` is not installed.
+- Surface #19 (embedded model quality) not run this pass; already FAIL under #1269.
+- FLAKE-001 not triggered: `--dry-run` was served by the static matcher.
+
+### Followups
+
+- Next Slot C candidate: surface #11 (`caro ai --continue-session`, last tested 2026-10-19). Its known blocker is #1269 (CPU stub).
+
+---
+
 ## 2026-12-08 — Scheduled run (Slot A + Slot C, Slot B none)
 
 **Trigger**: scheduled cron (daily QA routine).
