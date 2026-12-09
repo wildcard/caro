@@ -50,8 +50,11 @@ jobs:
         os: [ubuntu-latest, macos-latest]  # FR2.3: Multiple platforms
       fail-fast: false  # Continue other OS if one fails
 
-    # FR2.3: Timeout to prevent hanging (10 minute target + buffer)
-    timeout-minutes: 15
+    # FR2.3: Timeout to prevent hanging. One benchmark pass takes ~7 min on
+    # ubuntu-latest and ~14 min on macos-latest; release/* PRs run two passes
+    # (baseline + current). 15 min cancelled the macOS job on 3 of the last 6
+    # weekly runs, so allow two macOS passes plus setup and cache steps.
+    timeout-minutes: 45
 
     steps:
       # 1. Checkout code
