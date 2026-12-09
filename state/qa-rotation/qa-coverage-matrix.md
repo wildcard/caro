@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-08
+**Last updated**: 2026-12-09
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -98,6 +98,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-06 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
 | 2026-12-07 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
 | 2026-12-08 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry consent on fresh sandbox; no merges since 11-02, Slot B skipped |
+| 2026-12-09 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry notice shown, stdin EOF declined (expected); origin/main still aa1b0e6, Slot B none |
 
 ---
 
@@ -109,7 +110,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 |---|---------|--------|-------------|--------|-----------------|
 | 1 | CLI smoke (build, --version, --help, doctor) | cli | 2026-10-11 | PASS | — |
 | 2 | `caro -p "..." --dry-run` command generation | cli | 2026-11-30 | FAIL (the static matcher drops the path and count for one pattern; non-static prompts hit the CPU stub) | [#1797](https://github.com/wildcard/caro/issues/1797); [#1269](https://github.com/wildcard/caro/issues/1269) |
-| 3 | Telemetry consent persistence across invocations | cli | 2026-10-11 | PASS | — |
+| 3 | Telemetry consent persistence across invocations | cli | 2026-12-09 | PASS (y persists enabled=true; EOF persists enabled=false; Ctrl-C aborts without writing config and re-prompts) | — |
 | 4 | `caro shell-init bash/zsh/fish` | shell-integration | 2026-12-01 | PASS | — |
 | 5 | `caro init` setup wizard (--minimal, --force) | cli | 2026-12-02 | FAIL (bare `caro init` on a fresh install never reaches the interactive wizard — the telemetry first-run consent writes `config.toml` first, so `needs_setup()` is already false; `--minimal` and `--force` themselves work as documented) | [#1805](https://github.com/wildcard/caro/issues/1805) |
 | 6 | Safety validation unit tests (cargo test safety) | safety | 2026-12-07 | PASS | — (80 tests PASS across lib + integration suites matching `safety`, 0 failed; ignored tests all pre-existing/documented, no new ones; up from 38 at 2026-10-10) |
@@ -255,3 +256,4 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 - **2026-12-06**: exercised #7 (PASS). Built the release binary with `--features embedded-cpu,cve-rules` (the Slot A build omits `cve-rules`, so this surface needs its own build) and ran both `cve_enforcement.rs` e2e tests and the `safety::cve_patterns` unit tests (ruleset-load, risk/shell parsing, cross-shell filter) — all green. Live-probed both real rules in `data/cve_rules/` (CVE-2021-3156, CVE-2024-3094) through `caro guard test`, which runs a literal command straight through the validator with no LLM generation step: all 4 documented `Block` cases denied Critical with the correct `cve-*` pattern id, both documented `Allow` cases passed clean. Gap noted, not filed: both shipped CVE rules are `shell_specific: null` (cross-shell), so no live rule exercises the `Some(shell)` branch of `get_cve_compiled_patterns_for_shell` — only the unit test's synthetic (and self-described "vacuously true" when empty) case does. Not a product bug, just an untested branch; revisit if a shell-specific CVE rule is ever added. Also reconfirmed the known `caro guard test <cmd> --output json` arg-swallowing behavior (already tracked as #1697) while probing — no new issue. Next Slot C candidate: the #6/#30 tie at 2026-10-10 (lowest # first → #6, Safety validation unit tests). #20 (Ollama) stays untestable (binary absent).
 - **2026-12-07**: exercised #6 (PASS). `cargo test --release --no-default-features --features embedded-cpu safety` across the lib and every integration-test binary whose name or test names match `safety`: 80 tests passed, 0 failed. Ignored tests all carry pre-existing, documented reasons (GGUF-model-required, Metal-unsupported-in-CI, a known safety-level-config test/implementation mismatch) — none new, none safety-relevant regressions. Next Slot C candidate: #30 (`caro --verbose` timing output), the remaining half of the 2026-10-10 tie with #6, now the oldest testable row. #20 (Ollama) stays untestable (binary absent) — confirmed again this pass (`which ollama` exit 1).
 - **2026-12-08**: exercised #30 (PASS). Verbose debug footer (text and JSON `timing_info`) correct for two differently-worded static-matcher prompts; `executed:true` + `dry_run:true` together is documented intentional (`src/cli/mod.rs:79-86`), not a new bug. With the #6/#30 tie now fully cleared, next Slot C candidate: #3 (Telemetry consent persistence across invocations), last tested 2026-10-11 — now the oldest testable row, ahead of #11 (2026-10-19), #17 (2026-11-11) and #18 (2026-11-12). #20 (Ollama) stays untestable (binary absent).
+- **2026-12-09**: exercised #3 (PASS) in an isolated HOME: `y` answer persisted (`enabled = true`, no re-prompt); EOF answer persisted as declined (no re-prompt); Ctrl-C aborted with SIGINT, wrote no config, re-prompted next run. Next Slot C candidate: #11 (`caro ai --continue-session`, last tested 2026-10-19; known blocker #1269). #1 is covered by Slot A. #20 stays untestable (ollama not installed).
