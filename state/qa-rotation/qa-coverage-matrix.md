@@ -13,6 +13,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | Date | Build | --version | --help | doctor | dry-run | Notes |
 |------|-------|-----------|--------|--------|---------|-------|
 | 2026-05-07 | PASS | PASS (1.3.0) | PASS | PASS | FLAKE | Model download blocked in sandbox (see flakes); first bootstrap run |
+| 2026-12-10 | PASS (aa1b0e6) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | dry-run served by static matcher (`ls -la`), no model download; FLAKE-001 not triggered |
 | 2026-05-23 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 reproduced (2nd total, 16-day gap; 7-day window clean); new --edit flag present |
 | 2026-05-24 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; v1.4.0 confirmed shipped |
 | 2026-05-25 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; #1044 verified closed; Slot B revealed P1 regression (#1169) |
@@ -118,7 +119,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 8 | Full library test suite (cargo test --lib) | cli | 2026-12-04 | PASS | — (768 tests PASS, 1 ignored, up from 597 on 2026-09-07; no regressions) |
 | 9 | CaroML: `caro new / check / list / jobs` | cli | 2026-12-03 | FAIL (`new`, `list` and `jobs` all PASS, including `jobs` on a correctly-shaped Carofile with `USE`/`JOB`/`RUN`; `check` always uses the task-file grammar, so it rejects that same valid Carofile on its first `USE` line — `check` has no working path for Carofiles) | [#1806](https://github.com/wildcard/caro/issues/1806) |
 | 10 | `caro ai --once` scripted conversational mode | ai | 2026-11-30 | FAIL | #1269 (CPU stub; #1673, #1735, #1760 and #1763 are its duplicates), #1272, #1408 (open) |
-| 11 | `caro ai --continue-session` shell widget | ai | 2026-10-19 | FAIL | #1269 (CPU stub, as surface 10, when a prompt is passed). With no prompt, the `?` widget cannot take a request (#1671) |
+| 11 | `caro ai --continue-session` shell widget | ai | 2026-12-10 | FAIL (same as 2026-10-19: `--once` with a benign prompt returns the deletion clarification "What exactly should be deleted?" and exits 1; no prompt exits 1 "no prompt provided") | #1760 (same symptom on aa1b0e6; matched, no comment), #1792, #1269 (CPU stub), #1671 |
 | 12 | `caro assess` system assessment | cli | N/A | N/A | (cmd disabled/commented-out since v1.1.0-beta.1; excluded from Slot C selection. The README claimed it until #1680 fixed #1677 on 2026-10-19) |
 | 13 | `caro suggest` command suggestions | cli | 2026-12-05 | FAIL (`--limit 0` prints "No suggestions found" and exits 1 even when the query matches; a default-limit query, empty query, nonsense query, and clap's rejection of a negative `--limit` all behave correctly) | [#1807](https://github.com/wildcard/caro/issues/1807) |
 | 14 | `caro config get/set/show/reset` | cli | 2026-11-30 | PASS | — (minor, not filed: the `safety bogus` error repeats its message; `config show` labels `telemetry.enabled` as `telemetry`) |
