@@ -4,6 +4,52 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-10 — Scheduled run (Slot A + Slot B none + Slot C #11)
+
+**Trigger**: scheduled cron (daily QA routine).
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-wgp0md`; `cargo`, `gh`, `git`, `jq` present; `bin/routine-status` works. `gh auth status` reports the `GH_TOKEN` invalid, but `gh api repos/wildcard/caro` succeeds (known quirk).
+**State source**: `state/qa-rotation/` restored with `bin/routine-status state get` (all four files exit 0, so prior state, not a first run). The first `get` attempt used an invalid file name (a path); the retry with one-component names succeeded.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `HEAD` and `origin/main` are both `aa1b0e6`.
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | Finished in 2m 40s |
+| `caro --version` | PASS | rc 0: `caro 1.5.0 (aa1b0e6 2026-11-02)` |
+| `caro --help` | PASS | rc 0 |
+| `caro doctor` | PASS | rc 0; advisory: no model yet, Ollama not installed, guard hook not installed |
+| `caro -p 'list files in current directory' --dry-run` | PASS | rc 0; generated `ls -la` (static matcher); no model download |
+
+### Slot B — Recent diff
+
+None. `origin/main` has 0 commits past the tested revision `aa1b0e6`. The newest merged PR is still #1740 (2026-11-02).
+
+### Slot C — Surface #11 `caro ai --continue-session` (oldest dated row, 2026-10-19; #20 Ollama is `never` but not installed)
+
+- `caro ai --continue-session --once "list files in the current directory"` → **FAIL**, rc 1: `Error: backend error: Clarification needed: What exactly should be deleted?`. Same symptom as the 2026-10-19 run.
+- `caro ai --continue-session --once` with no prompt and stdin at EOF → **FAIL**, rc 1: `no prompt provided`. This matches #1671 (the widget cannot take a request).
+- Issue search (`repo:wildcard/caro`, open and closed) found existing coverage. #1760 names this revision (`aa1b0e6`) and the same symptom. #1792 covers the exit-code mismatch. #1269 covers the CPU stub. No new bug, so no issue filed and no comment added.
+
+### Findings
+
+None new. No issue filed. Known open issues reproduced on aa1b0e6: #1760, #1792, #1671 (with #1269 as root cause).
+
+### Gaps
+
+- Surface #20 (Ollama) not run: `ollama` is not installed.
+- Surface #19 (embedded model quality) not run; FAIL under #1269 and #1523.
+
+### Flakes
+
+- FLAKE-001 not triggered: `--dry-run` was served by the static matcher, with no model download.
+
+### Followups
+
+- Next Slot C candidate: surface #17 `caro completion bash/zsh/fish` (last tested 2026-11-11; known FAIL on unknown shell under #1750).
+
+---
+
 ## 2026-12-09 — Scheduled run (Slot A + Slot B none + Slot C #3)
 
 **Trigger**: scheduled cron (daily QA routine).
