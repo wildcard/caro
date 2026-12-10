@@ -37,6 +37,8 @@ Active bugs filed by caro-qa-agent requiring investigation and fixes.
 | pending-2 | P2 | ai | `caro ai --once` hangs silently (no output, no timeout msg) when no model; `doctor` doesn't warn | duplicate of #1408 and #1179 (both open), see #1540 — do not file | 2026-10-10 |
 | pending-1 | P2 | docs | CLAUDE.md version banner shows 1.4.0 (GA) instead of 1.5.0 (recurrence of #1044) | fixed by #1478 on 2026-10-11 (closed #1098) — do not file | 2026-10-10 |
 | [#1044](https://github.com/wildcard/caro/issues/1044) | P2 | docs | CLAUDE.md version banner shows 1.1.0 (GA) instead of 1.3.0 | closed | 2026-05-07 |
+| [#1760](https://github.com/wildcard/caro/issues/1760) | P1 | ai | `caro ai --once` answers "What exactly should be deleted?" for every prompt; reproduced on aa1b0e6 on 2026-12-10 (matched, not filed by this run) | open | (earlier filing) |
+| [#1792](https://github.com/wildcard/caro/issues/1792) | P2 | ai | `caro ai --once` reports a clarification as "Error: backend error", exit 1; reproduced 2026-12-10 (matched, not filed by this run) | open | (earlier filing) |
 | [#1165](https://github.com/wildcard/caro/issues/1165) | P1 | safety | User allowlist cannot override `rm -rf /tmp/...` despite explicit allowlist pattern (regression from #1110) | open | 2026-05-23 |
 | [#1098](https://github.com/wildcard/caro/issues/1098) | P2 | docs | CLAUDE.md version drift (shows 1.4.0, Cargo.toml is 1.5.0) | closed | 2026-05-07 |
 | [#1169](https://github.com/wildcard/caro/issues/1169) | P1 | safety | `test_allowlist_functionality` broken by PR #1110 Critical pre-scan guard | closed (duplicate) | 2026-05-25 |
