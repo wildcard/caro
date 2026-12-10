@@ -1,14 +1,15 @@
-last_run: 2026-12-09
-highest_issue_seen: 1815
-note_cursor: repo max issue number is 1815; #1816, #1813, #1812 are PRs, not issues.
+last_run: 2026-12-10
+highest_issue_seen: 1818
+note_cursor: repo max issue number is 1818; #1817, #1816, #1813, #1812 are PRs, not issues.
 triaged:
-- #1814 | Medium priority, Bug (CI) | ci: CVE Rule Sync fails: npm workspace 'scripts' not declared. Root cause verified in repo: root package.json workspaces = [website, docs-site, landing, presentation, apps/devrel]; scripts/package.json exists but is not listed. Duplicate search (is:issue, title and terms "CVE Rule Sync", "scripts workspace"): none. Related but different: #1609 (closed, stale nested lockfiles). Validator: no awaiting-response label, no mismatch.
-- #1815 | Medium priority, Bug (CI) | ci: Modulization Cadence fails: claude-code-action needs id-token: write. Root cause verified in repo: .github/workflows/modulization.yml has no permissions block and uses anthropics/claude-code-action@v1. Duplicate search ("Modulization", "claude-code-action", "id-token"): none. #1479 mentions Modulization only in stale refs (unrelated). Validator: no awaiting-response label, no mismatch.
-- #1811 (re-checked, prior run) | Low priority, Bug (CI) | ci: Lock Old Threads fails on invalid process-only: 100. Root cause verified in .github/workflows/lock-threads.yml line 69. No duplicate found. Validator skipped (bug label added after open). Not a mismatch.
+- #1818 | Medium priority, Bug (CI) | ci: Mass Translation (translate-all.yml) fails every locale: workflow passes LOCALE/BACKEND and CLI flags, script reads TARGET_LOCALE/TRANSLATION_BACKEND and has no argv parsing (verified in issue body; labels bug, backend, ci/cd; no needs-triage label). Duplicate search (is:issue, terms TARGET_LOCALE, translate-all, "Mass Translation", translate-multi-backend; open+closed): none. Related, not duplicates: #465 (added the action), #687 epic. Fix involves paid API calls, so body marks it Needs human: yes (cost/scope decision). Validator: not a bug-template issue, no mismatch.
+- #1814 | Medium priority, Bug (CI) | ci: CVE Rule Sync fails: root package.json workspaces omits scripts. Duplicate search: none. Related: #1609 (closed, stale nested lockfiles). Validator: no mismatch.
+- #1815 | Medium priority, Bug (CI) | ci: Modulization Cadence fails: modulization.yml has no permissions block, needs id-token: write. Duplicate search: none. Validator: no mismatch.
+- #1811 (prior run) | Low priority, Bug (CI) | ci: Lock Old Threads fails on invalid process-only: 100 (.github/workflows/lock-threads.yml). No duplicate. Not a mismatch.
 mismatches:
-- #792 | VALIDATOR_MISMATCH (unresolved since 2026-03-26; 9th consecutive run unchanged) | https://github.com/wildcard/caro/issues/792 ; validation comment: https://github.com/wildcard/caro/issues/792#issuecomment-4132522228 ; exact reason: the body is a v1.2.0 epic with no "### Exact Command" or "### Steps to Reproduce" headings (re-verified 2026-12-09), so bug-report-validation.yml flags it incomplete. The workflow triggers on any issue with the bug label. awaiting-response does not mean the author owes input. Needs owner decision: remove bug label from the epic or make the validator skip non-template issues.
+- #792 | VALIDATOR_MISMATCH (unresolved since 2026-03-26; 10th consecutive run unchanged) | https://github.com/wildcard/caro/issues/792 ; validation comment: https://github.com/wildcard/caro/issues/792#issuecomment-4132522228 ; exact reason: the body is a v1.2.0 epic with no "### Exact Command" or "### Steps to Reproduce" headings (re-verified 2026-12-10, 0 matching headings), so bug-report-validation.yml flags it incomplete. The workflow triggers on any issue with the bug label. awaiting-response does not mean the author owes input. Needs owner decision: remove bug label from the epic or make the validator skip non-template issues.
 verified:
-- #1797 | re-checked: both exact headings present (### Exact Command, ### Steps to Reproduce), no awaiting-response label. Clean. Known example verified, no reporter re-ask.
-note:
-- Stored routine prompt asks for issue-triage-state.md. Prior state lived at state/issue-triage/last-run.md. This run found no issue-triage-state.md (state get exit 1), bootstrapped from runs.jsonl and the last-run.md content, and wrote the cursor to issue-triage-state.md as the prompt requires. Next run reads this file. Owner should still align the trigger prompt and remove last-run.md if no longer needed.
-- Gaps: plugin:engineering:github MCP did not connect. gh auth status reports GH_TOKEN invalid, but gh api REST calls to repos/wildcard/caro succeeded and were used for all reads. Search API needs is:issue or is:pull-request in q.
+- #1797 | re-checked 2026-12-10: both exact headings present (### Exact Command, ### Steps to Reproduce), no awaiting-response label. Clean. Known example verified, no reporter re-ask.
+gaps:
+- plugin:engineering:github MCP did not connect. gh auth status reports GH_TOKEN invalid, but gh api REST calls worked and were used for all reads.
+- Stored trigger prompt names issue-triage-state.md; legacy state/issue-triage/last-run.md still exists. Owner should align the trigger prompt and retire last-run.md.
