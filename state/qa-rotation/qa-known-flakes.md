@@ -20,7 +20,8 @@ Document flaky behaviours observed during QA runs. A flake observed 3+ times in 
 **Note on behavior change**: The 2026-07-21 manifestation is caused by two confirmed bugs filed as GitHub issues (#1361, #1362). The CPU backend stub's `prompt.contains("rm")` matches substring "rm" in system-prompt words like "format"; Pattern 43 static matcher regex is over-anchored. These are bugs, not environment flakes — FLAKE-001 is now partially reclassified: the environment limitation (model download blocked) remains a flake, but the degraded output is a code bug.  
 **Impact**: `caro ai --once` cannot complete in this environment — backend init blocks on model download with no timeout and no fallback. Use `caro --version`, `--help`, `doctor`, and `--dry-run` as proxy for binary health; use `cargo test --lib` for functional coverage.  
 **Occurrence log**:
-- 2026-05-07: observed once on `caro -p ... --dry-run` (pre-v1.5.0; static matcher fallback not yet present)
+- 2026-05-07: observed once
+- 2026-12-10: not observed (`--dry-run` served by static matcher; no model download attempted) on `caro -p ... --dry-run` (pre-v1.5.0; static matcher fallback not yet present)
 - 2026-05-23: observed again (16-day gap; separate 7-day windows, threshold not triggered)
 - 2026-05-24: observed twice (Slot A dry-run + Slot C `caro ai --once`)
 - 2026-05-25: observed twice more (Slot A dry-run + Slot C caro ai --once). Total: 3 observations but spread across 2 dates; check 7-day window on next run.
