@@ -4,6 +4,50 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-11 — Scheduled run (Slot A + Slot B none + Slot C #17)
+
+**Trigger**: scheduled cron (daily QA routine).
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-2xy949`; `cargo`, `gh`, `python3`, `jq` present; `bin/routine-status` works. `gh auth status` reports `GH_TOKEN` invalid, but `gh api repos/wildcard/caro` succeeds (known quirk, as on 2026-12-10).
+**State source**: `state/qa-rotation/` restored with `bin/routine-status state get` (all four files exit 0, so this is a continuing run).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `HEAD` and `origin/main` are both `aa1b0e6`.
+
+### Slot A — Smoke
+
+| Check | Outcome | Detail |
+|---|---|---|
+| `cargo build --release --no-default-features --features embedded-cpu` | PASS | Finished in 2m 16s |
+| `caro --version` | PASS | rc 0: `caro 1.5.0 (aa1b0e6 2026-11-02)` |
+| `caro --help` | PASS | rc 0 |
+| `caro doctor` | PASS | rc 0; advisory only (no model, Ollama not installed) |
+| `caro -p 'list files in current directory' --dry-run` | PASS | rc 0; `ls -la`, dry run only. FLAKE-001 not triggered |
+
+### Slot B — Recent diff
+
+None. The newest merged PR is #1740 (2026-11-02). `origin/main` has 0 commits since 2026-12-09.
+
+### Slot C — Surface #17 `caro completion bash/zsh/fish`
+
+Surface #20 (Ollama) is `never`, but Ollama is not installed, so it was skipped. #17 is the oldest eligible dated row (2026-11-11), and the 2026-12-10 run named it as next.
+
+- `caro completion bash` → PASS, rc 0, 19197 bytes.
+- `caro completion zsh` → PASS, rc 0, 13073 bytes, starts `#compdef caro`.
+- `caro completion fish` → PASS, rc 0, 7652 bytes.
+- `caro completion nonsense-shell` → FAIL (known): rc 0, prints the bash script. Matches [#1750](https://github.com/wildcard/caro/issues/1750), open, not commented on (no new evidence beyond the same revision).
+- `caro completion` (no argument) → rc 2.
+
+### Findings
+
+- New findings: 0. P0: 0. P1: 0.
+- Existing match: [#1750](https://github.com/wildcard/caro/issues/1750) (open).
+
+### Followups
+
+- Next Slot C candidate: #18 `caro test --backend static` (last tested 2026-11-12, the oldest dated eligible row after #17).
+- Surface #20 Ollama stays `never`; blocked until Ollama is installed.
+- Slot B none; no merges since 2026-11-02.
+
+---
+
 ## 2026-12-10 — Scheduled run (Slot A + Slot B none + Slot C #11)
 
 **Trigger**: scheduled cron (daily QA routine).
