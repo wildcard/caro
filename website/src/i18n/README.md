@@ -135,20 +135,17 @@ import HreflangMeta from '../components/HreflangMeta.astro';
 
 ### Automated Translation (GitHub Actions)
 
-#### Trigger Mass Translation
+#### Trigger a Full Retranslation
 
 ```bash
-gh workflow run translate-all.yml \
-  -f locales="es,fr,de" \
-  -f backend="claude" \
-  -f batch_size="30"
+gh workflow run translate.yml \
+  -f force_retranslate=true \
+  -f backend="claude"
 ```
 
-This will:
-1. Translate missing keys for specified locales
-2. Create PRs with translation updates
-3. Run validation checks
-4. Generate coverage report
+This runs `translate.yml` (Translate Website Content) for all locales and
+opens one translation PR per locale. The separate Mass Translation workflow
+(`translate-all.yml`) was retired in December 2026 (#1818).
 
 #### Scheduled Translation
 
@@ -332,8 +329,8 @@ To add a new locale (e.g., `zh` for Chinese):
    ```
 
 5. **Add to workflows**:
-   - Update `LOCALES` array in `.github/workflows/translate-all.yml`
-   - Update locale list in scripts
+   - Add the locale to the `matrix.locale` list in `.github/workflows/translate.yml`
+   - Update the locale list in the translation scripts
 
 6. **Test**:
    ```bash

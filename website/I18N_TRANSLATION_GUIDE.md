@@ -45,7 +45,6 @@ website/
 └── .github/
     ├── workflows/
     │   ├── translate.yml          # Auto-translate on EN change (weekly cron)
-    │   ├── translate-all.yml      # Manual mass translation
     │   └── validate-translations.yml  # PR validation (JSON + coverage)
     └── scripts/
         └── translate-multi-backend.js  # OpenAI / Claude / LibreTranslate
@@ -250,7 +249,6 @@ node website/scripts/i18n/sync-keys.mjs
 |----------|---------|----------------|
 | `validate-translations.yml` | PR touching `locales/**/*.json` | JSON syntax, placeholder preservation, coverage threshold |
 | `translate.yml` | Push to `main` changing `en/**/*.json`, weekly cron | Auto-generates translation PRs |
-| `translate-all.yml` | Manual dispatch | Mass retranslate all locales |
 
 ## Adding Translated Pages
 

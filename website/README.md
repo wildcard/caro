@@ -386,7 +386,7 @@ had no `codex-pet-companion` and none of the build tools added in
 |---|---|---|
 | You, locally | `npm install` in the repo root or in `website/` | root `package-lock.json` |
 | CI: `static-sites-build.yml`, `kyaro-icons.yml` | `npm ci` in the repo root | root `package-lock.json` |
-| CI: `translate-all.yml`, `validate-translations.yml` | `npm ci` in `website/` | root `package-lock.json` (npm resolves the workspace root) |
+| CI: `validate-translations.yml` | `npm ci` in `website/` | root `package-lock.json` (npm resolves the workspace root) |
 | Vercel: caro.sh and Storybook | `npm install` in `website/` (the Root Directory) | root `package-lock.json` |
 
 To add or update a dependency, run npm from the repo root and commit both files:
