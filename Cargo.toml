@@ -2,7 +2,7 @@
 name = "caro"
 version = "1.5.0"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.89"
 # Two [[bin]] targets: plain `cargo run` (README, tests' fallback) must pick caro (#1222, #1164).
 default-run = "caro"
 description = "Convert natural language to shell commands using local LLMs"
@@ -103,7 +103,7 @@ sha2 = "0.10"
 
 # Telemetry
 uuid = { version = "1", features = ["v4", "serde"] }
-rusqlite = { version = "0.39", features = ["bundled"] }
+rusqlite = { version = "0.41", features = ["bundled"] }  # 0.41+ bundles a SQLite with the RUSTSEC-2026-0459 fix (needs rustc 1.89)
 machine-uid = "0.5"
 
 # File locking for atomic operations
@@ -124,12 +124,6 @@ chromadb = { version = "2.3", optional = true }
 cxx = { version = "1.0", optional = true }
 rustyline = "14"
 
-# Microsoft Agent Governance Toolkit (AGT) — Rust SDK.
-# Gated behind the `governance` feature so default builds stay lean.
-# Pure-Rust transitive deps (cedar-policy, regorus, ed25519-dalek, sha2).
-# License: MIT — compatible absorption into caro's AGPL-3.0.
-agentmesh = { version = "3.6", optional = true }
-
 # Process-group signalling for CommandExecutor timeouts (already a
 # transitive dependency; declared directly for `libc::kill`).
 [target.'cfg(unix)'.dependencies]
@@ -140,15 +134,11 @@ libc = "0.2"
 mlx-rs = { version = "0.25", optional = true }
 llama_cpp = { version = "0.3", features = ["metal"], optional = true }
 
-# Embedded model inference - Candle for CPU (cross-platform).
-# `candle-core` and `candle-transformers` must share major.minor: mixing
-# 0.10 + 0.9 caused candle-nn 0.9.1 (which pins safetensors 0.4.5) and
-# candle-core 0.10/0.9.2 (which pin safetensors 0.7.0) to co-exist in one
-# build, breaking `From<SafeTensorError>` for `candle_core::Error`.
-# Surfaced as a side-effect of unblocking the bincode 3.0 tombstone — see
-# GH #1150.
-candle-core = { version = "0.10", optional = true }
-candle-transformers = { version = "0.10", optional = true }
+# Embedded model inference - CPU.
+# candle-core / candle-transformers were removed (#1752): caro's code never
+# called them (src/backends/embedded/cpu.rs is a stub, #1269), and they were
+# the only path to zip 7.2.0 (RUSTSEC-2026-0429/0545/0546/0547/0548 and the
+# older -0367/0368/0369). Real CPU inference picks its engine in #1269.
 tokenizers = { version = "0.22", default-features = false, features = ["http", "rustls-tls", "onig"] }
 
 [build-dependencies]
@@ -203,7 +193,7 @@ default = ["embedded-mlx", "embedded-cpu", "cve-rules"]  # Core features for def
 mock-backend = []
 remote-backends = ["tokio/net"]
 embedded-mlx = ["cxx", "llama_cpp"]
-embedded-cpu = ["candle-core", "candle-transformers"]
+embedded-cpu = []  # placeholder until #1269 picks a CPU engine; kept so existing --features flags still work
 knowledge = ["lancedb", "fastembed", "arrow-array", "arrow-schema"]
 chromadb = ["knowledge", "dep:chromadb"]  # ChromaDB backend (requires knowledge base features)
 # Multi-stage candidate pipeline inspired by x-algorithm
@@ -214,11 +204,6 @@ candidate-ranking = []
 # Compile CVE rules from data/cve_rules/*.yaml into the binary at build time.
 # Disable for minimal-binary targets where CVE coverage is not needed.
 cve-rules = []
-# Microsoft Agent Governance Toolkit integration. Phase 0 — build-spike only.
-# When enabled, links the `agentmesh` crate so we can verify MSRV / transitive
-# deps resolve against caro's workspace. Not yet wired into the safety or agent
-# loops; that arrives in Phase 1+. Not in `default` until Phase 0 ships green.
-governance = ["dep:agentmesh"]
 
 [profile.release]
 # Optimize for binary size (<50MB target)
