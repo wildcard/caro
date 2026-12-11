@@ -36,6 +36,16 @@ jobs:
           # on dispatch we check out the input tag explicitly.
           ref: ${{ inputs.tag || github.ref }}
 
+      - name: Block release while a default-build advisory is ignored
+        # .cargo/audit.toml time-boxes RUSTSEC-2026-0459 (bundled SQLite in the
+        # default build) to keep CI green. That ignore must not ship in a release:
+        # raise MSRV to 1.89, bump rusqlite to >= 0.41 and delete the entry first.
+        run: |
+          if grep -q '"RUSTSEC-2026-0459"' .cargo/audit.toml; then
+            echo "::error::.cargo/audit.toml still ignores RUSTSEC-2026-0459 (libsqlite3-sys in the default build). Fix the dependency before releasing."
+            exit 1
+          fi
+
       - name: Setup Rust
         uses: ./.github/actions/setup-rust
         with:

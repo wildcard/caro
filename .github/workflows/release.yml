@@ -36,6 +36,14 @@ jobs:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
+      - name: Block release while a default-build advisory is ignored
+        # Same gate as tag-release.yml and publish.yml, for the manual dispatch path.
+        run: |
+          if grep -q '"RUSTSEC-2026-0459"' .cargo/audit.toml; then
+            echo "::error::.cargo/audit.toml still ignores RUSTSEC-2026-0459 (libsqlite3-sys in the default build). Fix the dependency before releasing."
+            exit 1
+          fi
+
       - name: Get tag from commit or input
         id: get_tag
         run: |
