@@ -22,6 +22,7 @@ Document flaky behaviours observed during QA runs. A flake observed 3+ times in 
 **Occurrence log**:
 - 2026-05-07: observed once
 - 2026-12-10: not observed (`--dry-run` served by static matcher; no model download attempted) on `caro -p ... --dry-run` (pre-v1.5.0; static matcher fallback not yet present)
+- 2026-12-11: not observed (`--dry-run` on aa1b0e6 served by static matcher, rc 0; no model download)
 - 2026-05-23: observed again (16-day gap; separate 7-day windows, threshold not triggered)
 - 2026-05-24: observed twice (Slot A dry-run + Slot C `caro ai --once`)
 - 2026-05-25: observed twice more (Slot A dry-run + Slot C caro ai --once). Total: 3 observations but spread across 2 dates; check 7-day window on next run.
