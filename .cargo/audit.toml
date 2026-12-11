@@ -215,7 +215,8 @@ ignore = [
     # (src/telemetry/storage.rs) on a database caro creates itself.
     # Fixed in libsqlite3-sys >= 0.39.0, reachable only via rusqlite >= 0.41,
     # which declares rust-version 1.89, above our MSRV 1.85.
-    # TIME-BOXED: do not cut a release with this entry in place. Fix: raise
+    # TIME-BOXED: tag-release.yml and publish.yml refuse to run while this
+    # entry is here, so it cannot ship in a release. Fix: raise
     # MSRV to 1.89, bump rusqlite to >= 0.41, delete this entry.
     # Review by: 2027-01-15.
     "RUSTSEC-2026-0459",
