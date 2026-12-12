@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-11
+**Last updated**: 2026-12-12
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -15,6 +15,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-05-07 | PASS | PASS (1.3.0) | PASS | PASS | FLAKE | Model download blocked in sandbox (see flakes); first bootstrap run |
 | 2026-12-10 | PASS (aa1b0e6) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | dry-run served by static matcher (`ls -la`), no model download; FLAKE-001 not triggered |
 | 2026-12-11 | PASS (aa1b0e6) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0; FLAKE-001 not triggered |
+| 2026-12-12 | PASS (aa1b0e6, debug build embedded-cpu 60s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0; FLAKE-001 not triggered |
 | 2026-05-23 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 reproduced (2nd total, 16-day gap; 7-day window clean); new --edit flag present |
 | 2026-05-24 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; v1.4.0 confirmed shipped |
 | 2026-05-25 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; #1044 verified closed; Slot B revealed P1 regression (#1169) |
@@ -127,7 +128,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 15 | `caro --output json` format correctness | cli | 2026-11-13 | PASS (an invalid value is silently accepted) | [#1726](https://github.com/wildcard/caro/issues/1726); --dry-run --output json shows the dry_run:true field (Slot B via fix(cli) #1532) |
 | 16 | `caro --output yaml` format correctness | cli | 2026-11-13 | PASS | — |
 | 17 | `caro completion bash/zsh/fish` | shell-integration | 2026-12-11 | FAIL (reproduced on aa1b0e6: an unknown shell prints the bash script and exits 0; bash, zsh and fish PASS; no-arg exits 2) | [#1750](https://github.com/wildcard/caro/issues/1750) |
-| 18 | `caro test --backend static` eval harness | cli | 2026-11-12 | PASS | (2026-11-12 run, #1764; the earlier PASS came from prior session PR #1373, unmerged) |
+| 18 | `caro test --backend static` eval harness | cli | 2026-12-12 | PASS (11/11 at aa1b0e6: website claim 4/4, natural variant 5/5, edge 2/2) | (earlier: 2026-11-12 run, #1764; the 2026-11-12 PASS came from prior session PR #1373, unmerged) |
 | 19 | Embedded model backend command quality | embedded | 2026-11-24 | FAIL (non-static prompts get the cpu.rs stub reply) | [#1523](https://github.com/wildcard/caro/issues/1523) (expected FAIL: same cpu.rs:63 bug as surface #10); [#1269](https://github.com/wildcard/caro/issues/1269) |
 | 20 | Ollama backend (requires ollama installed) | ollama | never | — | — |
 | 21 | CaroML: `caro run / generate / render / history` | cli | 2026-11-21 | FAIL (render, history, run --dry-run, export work; `generate` is mock-only and writes `echo "<intent>"` steps) | [#1777](https://github.com/wildcard/caro/issues/1777), [#1778](https://github.com/wildcard/caro/issues/1778) |
