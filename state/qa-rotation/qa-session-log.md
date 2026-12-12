@@ -3909,3 +3909,16 @@ After committing the partial-pass log above, I rebuilt with default features (`c
 - ✓ GH labels created: `regression` (`#FBCA04`), `qa` (`#5319E7`).
 - ✓ Daily remote routine registered: [trig_01Tk7DxyXV7LeYcFjgmTG1mZ](https://claude.ai/code/routines/trig_01Tk7DxyXV7LeYcFjgmTG1mZ), cron `0 14 * * *`.
 - ✓ One real finding filed: [#884](https://github.com/wildcard/caro/issues/884).
+
+## 2026-12-12 - qa-rotation scheduled run
+
+**Result**: Succeeded. Findings 0 (P0 0, P1 0). No issue filed or commented.
+
+- **Preflight**: checkout at `aa1b0e6`; `cargo`, `gh`, `git`, `python3`, `jq` present; `bin/routine-status` works. `gh auth status` reports `GH_TOKEN` invalid, but REST calls succeed, so GitHub access was usable. The session hook reports `shellcheck` missing; QA does not use it.
+- **State**: all four `qa-*` files restored with `state get` (exit 0). Written back with `state put` after updates.
+- **Slot A (PASS, `aa1b0e6`)**: `cargo build --no-default-features --features embedded-cpu` (debug profile, 60 s, rc 0). `--version` rc 0 (`caro 1.5.0 (aa1b0e6 2026-11-02)`). `--help` rc 0. `doctor` rc 0 with "No ready backend" (no model cached, Ollama absent; expected, same as prior runs). `--dry-run "list files in current directory"` returned `ls -la`, rc 0.
+- **Slot B (none)**: no PRs merged since #1740 (2026-11-02). `origin/main` is `aa1b0e6`, unchanged since the 2026-12-11 run.
+- **Slot C #18 `caro test --backend static` (PASS)**: 11/11 (100%). Website claim 4/4, natural variant 5/5, edge case 2/2. Last tested before this run: 2026-11-12.
+- **Gaps**: #20 (Ollama) untestable, binary absent. #1 (CLI smoke, last 2026-10-11) is covered by Slot A each run, so it was not chosen for Slot C. Slot A used a debug build; no embedded model was available, so inference was not exercised.
+- **Next Slot C candidate**: #15 (`caro --output json`), last tested 2026-11-13. Tie with #16 on the same date, lowest number first.
+
