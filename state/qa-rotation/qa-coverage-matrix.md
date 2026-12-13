@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-12
+**Last updated**: 2026-12-13
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -125,7 +125,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 12 | `caro assess` system assessment | cli | N/A | N/A | (cmd disabled/commented-out since v1.1.0-beta.1; excluded from Slot C selection. The README claimed it until #1680 fixed #1677 on 2026-10-19) |
 | 13 | `caro suggest` command suggestions | cli | 2026-12-05 | FAIL (`--limit 0` prints "No suggestions found" and exits 1 even when the query matches; a default-limit query, empty query, nonsense query, and clap's rejection of a negative `--limit` all behave correctly) | [#1807](https://github.com/wildcard/caro/issues/1807) |
 | 14 | `caro config get/set/show/reset` | cli | 2026-11-30 | PASS | — (minor, not filed: the `safety bogus` error repeats its message; `config show` labels `telemetry.enabled` as `telemetry`) |
-| 15 | `caro --output json` format correctness | cli | 2026-11-13 | PASS (an invalid value is silently accepted) | [#1726](https://github.com/wildcard/caro/issues/1726); --dry-run --output json shows the dry_run:true field (Slot B via fix(cli) #1532) |
+| 15 | `caro --output json` format correctness | cli | 2026-12-13 | PASS at aa1b0e6 (JSON parses with jq; `dry_run:true` set; an invalid value is silently accepted, same as #1726) | [#1726](https://github.com/wildcard/caro/issues/1726); --dry-run --output json shows the dry_run:true field (Slot B via fix(cli) #1532) |
 | 16 | `caro --output yaml` format correctness | cli | 2026-11-13 | PASS | — |
 | 17 | `caro completion bash/zsh/fish` | shell-integration | 2026-12-11 | FAIL (reproduced on aa1b0e6: an unknown shell prints the bash script and exits 0; bash, zsh and fish PASS; no-arg exits 2) | [#1750](https://github.com/wildcard/caro/issues/1750) |
 | 18 | `caro test --backend static` eval harness | cli | 2026-12-12 | PASS (11/11 at aa1b0e6: website claim 4/4, natural variant 5/5, edge 2/2) | (earlier: 2026-11-12 run, #1764; the 2026-11-12 PASS came from prior session PR #1373, unmerged) |
