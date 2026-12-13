@@ -4,6 +4,22 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-13 — Scheduled run (Slot A + Slot B none + Slot C #15)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation).
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-bbqlrp`; `cargo`, `gh`, `python3`, `jq` present; `bin/routine-status` works. `gh auth status` reports `GH_TOKEN` invalid, but REST calls succeed (known quirk).
+**State source**: all four `qa-*` files restored with `bin/routine-status state get qa-rotation` (exit 0 each).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `HEAD` and `origin/main` both `aa1b0e6`.
+**Slot A (PASS)**: `cargo build --no-default-features --features embedded-cpu` (debug, rc 0). `--version` rc 0. `--help` rc 0. `doctor` rc 0 with "No ready backend" (expected: no model, no Ollama). `--dry-run "list files in current directory"` rc 0, generated `ls -la`.
+**Slot B (none)**: no PRs merged since #1740 (2026-11-02), per `gh api` closed-PR listing.
+**Slot C #15 (PASS)**: `--output json --dry-run` printed valid JSON (`jq -e` passed) with `dry_run: true` and `generated_command: "ls -la"`. `--output bogus` fell back to plain output with rc 0. That is the existing symptom of #1726 (open, `awaiting-response`). No comment added: no new evidence beyond the known symptom.
+**Tie-break**: #15 and #16 both last tested 2026-11-13. Random draw picked #15.
+**Findings**: 0 (P0 0, P1 0). No issue filed or commented.
+**Gaps**: #20 (Ollama) untestable, binary absent. Slot A used a debug build with no model, so inference was not exercised.
+**Next Slot C candidate**: #16 (`caro --output yaml`), last tested 2026-11-13, now the oldest testable row.
+
+---
+
 ## 2026-12-11 — Scheduled run (Slot A + Slot B none + Slot C #17)
 
 **Trigger**: scheduled cron (daily QA routine).
