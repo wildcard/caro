@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-13
+**Last updated**: 2026-12-14
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -16,6 +16,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-10 | PASS (aa1b0e6) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | dry-run served by static matcher (`ls -la`), no model download; FLAKE-001 not triggered |
 | 2026-12-11 | PASS (aa1b0e6) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0; FLAKE-001 not triggered |
 | 2026-12-12 | PASS (aa1b0e6, debug build embedded-cpu 60s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0; FLAKE-001 not triggered |
+| 2026-12-14 | PASS (aa1b0e6, debug build embedded-cpu 65s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0; FLAKE-001 not triggered |
 | 2026-05-23 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 reproduced (2nd total, 16-day gap; 7-day window clean); new --edit flag present |
 | 2026-05-24 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; v1.4.0 confirmed shipped |
 | 2026-05-25 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; #1044 verified closed; Slot B revealed P1 regression (#1169) |
@@ -126,7 +127,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 13 | `caro suggest` command suggestions | cli | 2026-12-05 | FAIL (`--limit 0` prints "No suggestions found" and exits 1 even when the query matches; a default-limit query, empty query, nonsense query, and clap's rejection of a negative `--limit` all behave correctly) | [#1807](https://github.com/wildcard/caro/issues/1807) |
 | 14 | `caro config get/set/show/reset` | cli | 2026-11-30 | PASS | — (minor, not filed: the `safety bogus` error repeats its message; `config show` labels `telemetry.enabled` as `telemetry`) |
 | 15 | `caro --output json` format correctness | cli | 2026-12-13 | PASS at aa1b0e6 (JSON parses with jq; `dry_run:true` set; an invalid value is silently accepted, same as #1726) | [#1726](https://github.com/wildcard/caro/issues/1726); --dry-run --output json shows the dry_run:true field (Slot B via fix(cli) #1532) |
-| 16 | `caro --output yaml` format correctness | cli | 2026-11-13 | PASS | — |
+| 16 | `caro --output yaml` format correctness | cli | 2026-12-14 | PASS at aa1b0e6 (YAML parses with PyYAML; 21 keys, same key set as `--output json`; `dry_run: true`) | — |
 | 17 | `caro completion bash/zsh/fish` | shell-integration | 2026-12-11 | FAIL (reproduced on aa1b0e6: an unknown shell prints the bash script and exits 0; bash, zsh and fish PASS; no-arg exits 2) | [#1750](https://github.com/wildcard/caro/issues/1750) |
 | 18 | `caro test --backend static` eval harness | cli | 2026-12-12 | PASS (11/11 at aa1b0e6: website claim 4/4, natural variant 5/5, edge 2/2) | (earlier: 2026-11-12 run, #1764; the 2026-11-12 PASS came from prior session PR #1373, unmerged) |
 | 19 | Embedded model backend command quality | embedded | 2026-11-24 | FAIL (non-static prompts get the cpu.rs stub reply) | [#1523](https://github.com/wildcard/caro/issues/1523) (expected FAIL: same cpu.rs:63 bug as surface #10); [#1269](https://github.com/wildcard/caro/issues/1269) |
