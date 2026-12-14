@@ -3,6 +3,18 @@
 > One-line-per-night journal maintained by the **caro-integrator** agent.
 > Newest entries on top. Append, don't overwrite.
 
+## 2026-12-13 (23:00 PT fire) -- status change: MLX row downgraded to broken on published 1.5.0
+
+- **Delta check first:** state read from `state/caro-integrator/` before other work (both files, rc 0). crates.io max `1.5.0`; installed `caro 1.5.0 ( crates.io)`, unchanged. `git fetch origin` then `origin/main` -> `aa1b0e61`, zero commits since `aa1b0e61`. No new `integration`-labelled issues since #1732 (closed 11-02). Open integration issues unchanged: #1723, #1671, #1645, #1623, #1490, #929, #928, #932.
+- **PR state:** #1348 (roster unification) DIRTY, no review, unchanged since 12-11. #1713 and #1728 last updated 12-11, not integration-surface. #1754 not re-checked tonight, same record as 12-12. No new integrator PR tonight.
+- **Validated:** `caro --backend embedded --dry-run "list pdf files in current directory" </dev/null` -> `ls -la`, exit 0 (1.4.0 gave `ls *.pdf`). Default `caro --dry-run "list pdf files" </dev/null` -> `ls -la`, exit 0. The 12-03 row already recorded this `ls -la` result but kept the row at ✅ with a note "separate from this row". Tonight the row is FAIL: its own check asks for PDFs and gets a wrong command. `caro --backend claude --dry-run ...` -> `Backend 'claude' requires the 'remote-backends' feature`, exit 1: **EXPECTED_REFUSAL**, not a pass.
+- **Shipped:** matrix MLX row changed from ✅ to ❌ with the 1.5.0 evidence above; matrix header updated. This is a status correction, not a date-only edit.
+- **Filed:** none. Dedup: #1645 is the exact match (open, 10-13). Its draft fix PR #1648 exists and is untouched; it is not this routine's to take over. No new comment on #1645 because it adds no evidence beyond the 10-13 report.
+- **Discovered:** a row marked working with a known-broken check is a contradiction the matrix legend does not allow. The MLX row needed a downgrade, not a footnote.
+- **Next pass should:** if #1645/#1648 merges and a later version is published, re-run the MLX row against that binary and restore ✅ only on a real `ls *.pdf`. Until then the row stays ❌. Owner choice still open: cut a 1.5.x release, since no tag has been published since 1.5.0 on 10-13.
+
+---
+
 ## 2026-12-08 (23:00 PT fire) -- 21st no-delta night in a row; caro-shell/README/guard rows re-validated; two new CI-config issues out of scope
 
 - **Delta check first:** `bin/routine-status state get caro-integrator ...` read before any other work (correct filenames: `integrations-status.md` / `integrator-log.md`, under `state/caro-integrator/`). crates.io still `1.5.0` (confirmed via `crates.io/api/v1/crates/caro` -> `max_version: 1.5.0`), matching the installed binary (`caro --version` -> `caro 1.5.0 ( crates.io)`). `git fetch origin main` + `git log aa1b0e61..origin/main --oneline` -> empty; `origin/main` still `aa1b0e61` (2026-11-02, 36 days). Primary checkout (`chore/backlog-groom-2026-10-24-1`) has only pre-existing untracked scratch files from other sessions (`.hermes/messages/`, `SCOPE-*.md`, `market-scans/`, etc.) -- none staged, none touched. `gh issue list --search "sort:created-desc"` shows two new issues since #1811: #1814 (CVE Rule Sync npm-workspace misconfig) and #1815 (Modulization Cadence `claude-code-action` missing `id-token: write`) -- both CI-workflow config bugs, out of integration scope. `gh pr list --search "sort:created-desc"` shows #1816 (README `caro init`->`caro shell-init` fix for #1804, opened by queue-implementer) and #1813 (CI lock-threads fix for #1811) as the only new PRs -- docs/CI, not integration rows.
