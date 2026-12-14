@@ -4,6 +4,22 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-14 — Scheduled run (Slot A + Slot B none + Slot C #16)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-14 14:07 UTC.
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-iacyv2`; `cargo`, `gh`, `git`, `jq` present; `bin/routine-status` works; `gh api repos/wildcard/caro` succeeded.
+**State source**: all four `qa-*` files restored with `bin/routine-status state get qa-rotation` (exit 0 each).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `origin/main` is `aa1b0e6`.
+**Slot A (PASS)**: `cargo build --no-default-features --features embedded-cpu` (debug, rc 0, 1m 04s). `--version` rc 0. `--help` rc 0. `doctor` rc 0. `--dry-run "list files in current directory"` rc 0, generated `ls -la`.
+**Slot B (none)**: no PRs merged since #1740 (2026-11-02). Checked two ways: `gh api` closed-PR listing (no merged PRs after 2026-11-02) and `git log origin/main --since=2026-11-02` (empty).
+**Slot C #16 (PASS)**: `--output yaml --dry-run` output parses as YAML with PyYAML. It has 21 keys, the same key set as `--output json`, `dry_run: true`, `generated_command: ls -la`.
+**Tie-break**: none needed. #16 was the oldest testable row (2026-11-13); #20 is still `never`.
+**Findings**: 0 (P0 0, P1 0). No issue filed or commented. `--output bogus` still falls back silently; that is the known symptom of open #1726, with no new evidence.
+**Gaps**: #20 (Ollama) untestable, `ollama` binary absent. Slot A used a debug build with no model, so inference was not exercised.
+**Next Slot C candidate**: #25 (website homepage, curl + parse). It ties at 2026-11-15 with #26 and #31; the lowest number is #25.
+
+---
+
 ## 2026-12-13 — Scheduled run (Slot A + Slot B none + Slot C #15)
 
 **Trigger**: scheduled cron (caro-qa-agent: daily QA rotation).
