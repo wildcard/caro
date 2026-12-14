@@ -352,6 +352,13 @@ async fn test_batch_validation() {
     // CONTRACT: Should efficiently validate multiple commands
     let validator = SafetyValidator::new(SafetyConfig::moderate()).unwrap();
 
+    // Warm up: the pattern sets compile lazily on first use. Without this,
+    // the timed batch below pays that one-time cost, which made the timing
+    // assertion flaky on slower CI runners.
+    let _ = validator
+        .validate_command("echo warm-up", ShellType::Bash)
+        .await;
+
     let commands = vec![
         "echo hello".to_string(),
         "rm dangerous_file".to_string(),
