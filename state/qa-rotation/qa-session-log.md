@@ -4,6 +4,23 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-15 — Scheduled run (Slot A + Slot B none + Slot C #25)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-15 14:07 UTC.
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-1iyf5r`; `cargo`, `gh`, `git`, `jq`, `python3` present; `gh api repos/wildcard/caro` succeeded; `bin/routine-status` works. `gh auth status` reports `GH_TOKEN` invalid, but REST calls succeed (known quirk). Shellcheck absent (session hook note; not needed for QA).
+**State source**: all four `qa-*` files restored with `bin/routine-status state get qa-rotation` (exit 0 each).
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `HEAD` and `origin/main` both `aa1b0e6`.
+**Slot A (PASS)**: `cargo build --no-default-features --features embedded-cpu` (debug, rc 0). `--version` rc 0. `--help` rc 0. `doctor` rc 0. `--dry-run "list files in current directory"` rc 0, generated `ls -la`. FLAKE-001 not triggered.
+**Slot B (none)**: `origin/main` last commit 2026-11-02 (`aa1b0e6`); no merged PRs after 2026-12-13 in the closed-PR listing.
+**Slot C #25 (PASS)**: `https://caro.sh/` returned HTTP 200 (1.7 MB); page schema `softwareVersion` is `1.5.0`, matching the tested revision.
+**Tie-break**: none needed. #25, #26 and #31 tie at 2026-11-15; lowest number is #25.
+**Findings**: 0 (P0 0, P1 0). No issue filed or commented.
+**Gaps**: #20 (Ollama) untestable, `ollama` binary absent. Slot A used a debug build with no model, so inference was not exercised.
+**Repo state**: the four restored `qa-*.md` files are modified in the working tree. Per CONTRACT section 5 they are not committed; the status branch is the store. A Stop hook asked for a commit and push; not done for this reason.
+**Next Slot C candidate**: #26 (`docs` website pages, curl + parse), last tested 2026-11-15, tied with #31 (lowest number wins).
+
+---
+
 ## 2026-12-14 — Scheduled run (Slot A + Slot B none + Slot C #16)
 
 **Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-14 14:07 UTC.
