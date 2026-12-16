@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-15
+**Last updated**: 2026-12-16
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -18,6 +18,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-12 | PASS (aa1b0e6, debug build embedded-cpu 60s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0; FLAKE-001 not triggered |
 | 2026-12-14 | PASS (aa1b0e6, debug build embedded-cpu 65s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0; FLAKE-001 not triggered |
 | 2026-12-15 | PASS (aa1b0e6, debug build embedded-cpu) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0; FLAKE-001 not triggered |
+| 2026-12-16 | PASS (aa1b0e6, debug build embedded-cpu, BUILD_RC=0 1m 14s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 (telemetry prompt on unconfigured HOME, isolated HOME rerun also rc 0); FLAKE-001 not triggered |
 | 2026-05-23 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 reproduced (2nd total, 16-day gap; 7-day window clean); new --edit flag present |
 | 2026-05-24 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; v1.4.0 confirmed shipped |
 | 2026-05-25 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; #1044 verified closed; Slot B revealed P1 regression (#1169) |
@@ -138,7 +139,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 23 | CaroML: `caro do` Carofile job runner | cli | 2026-11-24 | FAIL (plans and errors OK; external aliases skip safety validation) | [#1784](https://github.com/wildcard/caro/issues/1784) |
 | 24 | `caro skill install` (bundled skill management) | cli | 2026-11-23 | FAIL (works only from the repo root) | [#1782](https://github.com/wildcard/caro/issues/1782) |
 | 25 | Website homepage caro.sh (curl + parse) | website | 2026-12-15 | PASS (200, schema softwareVersion 1.5.0 at aa1b0e6) | — |
-| 26 | Website docs pages (curl + parse) | docs | 2026-11-15 | PASS (/docs/ and /evals/ 200) | — |
+| 26 | Website docs pages (curl + parse) | docs | 2026-12-16 | PASS (/docs/, /evals/, /docs/safety/, /docs/configuration/ 200; all 8 `/docs/*` links on /docs/ return 200) | — |
 | 27 | Install script `install.sh` (repo root) | install | 2026-11-25 | FAIL (download and checksum OK; the rc gets a broken `caro --completion` line and an ignored `CARO_SAFETY_LEVEL`) | [#1787](https://github.com/wildcard/caro/issues/1787), [#1788](https://github.com/wildcard/caro/issues/1788), [#1786](https://github.com/wildcard/caro/issues/1786) |
 | 28 | Homebrew tap formula | install | 2026-11-26 | FAIL (version, URLs, checksums and `test do` OK per the run; caveats use `caro --completion`; the docs name two different taps) | [#1790](https://github.com/wildcard/caro/issues/1790) |
 | 29 | `caro --safety strict/moderate/permissive` modes | safety | 2026-11-18 | FAIL (config value ignored; invalid flag silently Moderate) | [#1771](https://github.com/wildcard/caro/issues/1771) |
