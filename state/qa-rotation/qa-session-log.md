@@ -4,6 +4,23 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-16 — Scheduled run (Slot A + Slot B none + Slot C #26)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-16 14:07 UTC.
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-arxhnd`; `cargo`, `gh`, `git`, `python3` present; `bin/routine-status` works; `gh api repos/wildcard/caro` succeeded. `gh auth status` reports `GH_TOKEN` invalid, but REST calls succeed (same quirk as 12-15).
+**State source**: all four `qa-*` files restored with `bin/routine-status state get qa-rotation <basename>` from inside `.claude/memory` (exit 0 each). Note: `state get` takes a bare filename, not a path; a path returns exit 2.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. HEAD and `origin/main` both `aa1b0e6`.
+**Slot A (PASS)**: `cargo build --no-default-features --features embedded-cpu` (debug, rc 0, 1m 14s). `--version` rc 0. `--help` rc 0 (90 lines). `doctor` rc 0. `--dry-run "list files in current directory"` rc 0, generated `ls -la`. Telemetry consent prompt shown on the unconfigured HOME; an isolated HOME with telemetry disabled also returned `ls -la` rc 0. FLAKE-001 not triggered.
+**Slot B (none)**: `origin/main` last commit 2026-11-02 (`aa1b0e6`). `gh api search/issues` `is:pr is:merged merged:>=2026-11-03` returned total_count 0.
+**Slot C #26 (PASS)**: `https://caro.sh/docs/` 200 and `/evals/` 200; `/docs/safety/` and `/docs/configuration/` 200. All 8 `/docs/*` links on `/docs/` return 200. A guessed `/docs/getting-started/` returned 404; that path is not linked from the site, so it is not a finding.
+**Tie-break / selection**: #26 was the lowest-numbered row at 2026-11-15 (tied with #31). #20 (Ollama) is `never` but untestable here (`ollama` binary absent), so it was skipped and recorded as a gap, not selected.
+**Findings**: 0 (P0 0, P1 0). No issue filed or commented.
+**Gaps**: #20 (Ollama) untestable, no `ollama` binary. Slot A used no model; inference not exercised. `gh auth status` token invalid (REST works).
+**Repo state**: the four `qa-*.md` files are modified in the working tree from restore and update. Per CONTRACT section 5 they are not committed; the status branch is the store.
+**Next Slot C candidate**: #31 (i18n website locale smoke, last tested 2026-11-15, next-oldest testable row).
+
+---
+
 ## 2026-12-15 — Scheduled run (Slot A + Slot B none + Slot C #25)
 
 **Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-15 14:07 UTC.
