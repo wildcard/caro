@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-16
+**Last updated**: 2026-12-17
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -19,6 +19,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-14 | PASS (aa1b0e6, debug build embedded-cpu 65s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0; FLAKE-001 not triggered |
 | 2026-12-15 | PASS (aa1b0e6, debug build embedded-cpu) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0; FLAKE-001 not triggered |
 | 2026-12-16 | PASS (aa1b0e6, debug build embedded-cpu, BUILD_RC=0 1m 14s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 (telemetry prompt on unconfigured HOME, isolated HOME rerun also rc 0); FLAKE-001 not triggered |
+| 2026-12-17 | PASS (aa1b0e6, debug build embedded-cpu, BUILD_RC=0 1m 13s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 with stdin closed (`</dev/null`) and isolated HOME. FLAKE-001 not triggered. A first attempt with open stdin hung past 120 s on telemetry consent (harness artifact, not filed) |
 | 2026-05-23 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 reproduced (2nd total, 16-day gap; 7-day window clean); new --edit flag present |
 | 2026-05-24 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; v1.4.0 confirmed shipped |
 | 2026-05-25 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; #1044 verified closed; Slot B revealed P1 regression (#1169) |
@@ -144,7 +145,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 28 | Homebrew tap formula | install | 2026-11-26 | FAIL (version, URLs, checksums and `test do` OK per the run; caveats use `caro --completion`; the docs name two different taps) | [#1790](https://github.com/wildcard/caro/issues/1790) |
 | 29 | `caro --safety strict/moderate/permissive` modes | safety | 2026-11-18 | FAIL (config value ignored; invalid flag silently Moderate) | [#1771](https://github.com/wildcard/caro/issues/1771) |
 | 30 | `caro --verbose` timing output | cli | 2026-12-08 | PASS | — (text and `--output json` debug/timing fields both correct across two differently-worded static-matcher prompts; `executed:true` alongside `dry_run:true` is documented intentional behavior, not a bug — `src/cli/mod.rs:79-86`) |
-| 31 | i18n website locale smoke (curl /es/, /fr/, /ja/) | i18n | 2026-11-15 | PASS (es, fr and ja 200 with localized titles; /es/ needed a retry on 2026-10-20, FLAKE-003) | — |
+| 31 | i18n website locale smoke (curl /es/, /fr/, /ja/) | i18n | 2026-12-17 | PASS (2026-12-17: /, /es/, /fr/, /ja/ all 200; html lang es/fr/ja and localized titles correct; earlier: /es/ needed a retry on 2026-10-20, FLAKE-003) | — |
 | 32 | `caro doctor` advisory content accuracy | cli | 2026-11-30 | PASS | — |
 | 33 | `caro ai` decision gates (clarification, Jev gap, constrained decoding) (#1459) | ai | 2026-11-27 | FAIL (gate tests and main path OK per the run; `ai --once` reports a clarification as an error, exit 1) | [#1792](https://github.com/wildcard/caro/issues/1792) |
 | 34 | Executor timeout / guard hooks / loop budget enforcement (#1470) | cli | 2026-11-29 | PASS (per the run: executor timeout lib tests, guard-hooks and loop harness tests, and a live PreToolUse hook check on `main`) | — |
