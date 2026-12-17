@@ -4,6 +4,24 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-17 — Scheduled run (Slot A + Slot B none + Slot C #31)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-17 14:07 UTC.
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-ra3l7h`; `cargo`, `gh`, `git`, `python3` present; `gh api repos/wildcard/caro` succeeded; `bin/routine-status show` works. `gh auth status` reports `GH_TOKEN` invalid, but REST calls succeed (same quirk as prior runs). Shellcheck absent (session hook note; not needed for QA).
+**State source**: all four `qa-*` files restored with `bin/routine-status state get qa-rotation <basename>` (exit 0 each), before any other work.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `origin/main` is `aa1b0e6`.
+**Slot A (PASS)**: `cargo build --no-default-features --features embedded-cpu` (debug, rc 0, 1m 13s). `--version` rc 0. `--help` rc 0 (118 lines). `doctor` rc 0. `--dry-run "list files in current directory"` rc 0, generated `ls -la`, run with stdin closed and an isolated HOME. FLAKE-001 not triggered.
+**Harness note (not a finding)**: a first `--dry-run` run with open stdin and an empty HOME ran past 120 s. The likely cause is the telemetry consent prompt waiting on stdin. It was not confirmed. The rerun with `</dev/null` completed at once. Not filed; no caro code change indicated.
+**Slot B (none)**: `gh api search/issues` `is:pr is:merged merged:>=2026-11-03` returned total_count 0. `origin/main` last commit 2026-11-02 (`aa1b0e6`).
+**Slot C #31 (PASS)**: `https://caro.sh/`, `/es/`, `/fr/`, `/ja/` all returned HTTP 200. `<html lang>` matched each locale (`en`, `es`, `fr`, `ja`). Titles are localized on each page.
+**Tie-break / selection**: #31 was the oldest testable row (2026-11-15). #12 is excluded (disabled command). #20 (Ollama) is `never` but untestable here (`ollama` binary absent). #1 (CLI smoke) is covered by Slot A.
+**Findings**: 0 (P0 0, P1 0). No issue filed or commented. No new bug evidence, so no fingerprint search was needed.
+**Gaps**: #20 (Ollama) untestable, no `ollama` binary. Slot A used a debug build with no model, so inference was not exercised. `gh auth status` token invalid (REST works).
+**Repo state**: the four `qa-*.md` files are modified in the working tree from restore and update. Per CONTRACT section 5 they are not committed; the status branch is the store.
+**Next Slot C candidate**: #29 (`caro --safety strict/moderate/permissive`, last tested 2026-11-18, oldest testable row).
+
+---
+
 ## 2026-12-16 — Scheduled run (Slot A + Slot B none + Slot C #26)
 
 **Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-16 14:07 UTC.
