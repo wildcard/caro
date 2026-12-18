@@ -4,6 +4,23 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-18 — Scheduled run (Slot A + Slot B none + Slot C #29 inconclusive)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-18 14:07 UTC.
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-wujnhc`; `cargo`, `gh`, `git`, `python3` present; `gh api repos/wildcard/caro` succeeded; `bin/routine-status` works. `gh auth status` reports `GH_TOKEN` invalid, but REST calls succeed (same quirk as prior runs).
+**State source**: all four `qa-*` files restored with `bin/routine-status state get qa-rotation <bare-name>` from inside `.claude/memory` (exit 0 each). Run 1 wrote them to the repo root by mistake; they were moved into `.claude/memory` before any further work.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `origin/main` is `aa1b0e6`.
+**Slot A (PASS)**: `cargo build --no-default-features --features embedded-cpu` (debug, rc 0, 1m 00s). `--version` rc 0. `--help` rc 0 (118 lines). `doctor` rc 0 ("No ready backend", no model, Ollama absent; expected). `--dry-run "list files in current directory"` rc 0, generated `ls -la`. Isolated HOME and closed stdin. FLAKE-001 not triggered.
+**Slot B (none)**: `gh api search/issues` `repo:wildcard/caro is:pr is:merged merged:>=2026-11-03` returned total_count 0. `origin/main` last commit 2026-11-02.
+**Slot C #29 (INCONCLUSIVE)**: `--safety strict|moderate|permissive` accepted. The medium-risk prompt "recursively delete the build directory" gave the CPU-stub clarification "What exactly should be deleted?" at every level, so level behavior could not be compared (blocked by #1269). "delete all files in /" is blocked as adversarial at every level, so it does not discriminate either. `--safety bogus` exited 0 with no error (same symptom as #1771). `config set safety strict` is masked by the same stub.
+**Harness notes (not findings)**: a fresh isolated HOME shows the telemetry consent prompt, which exits 101 with stdin closed. Answering `n` on stdin avoids that. One background rerun with piped `n` hung past the 120 s limit and was stopped by PID.
+**Findings**: 0 (P0 0, P1 0). No issue filed or commented. #1771 already open with the same symptom at the same revision, so no comment (no new evidence).
+**Gaps**: #20 (Ollama) untestable, no `ollama` binary. Slot A used no model; inference not exercised. #29 level comparison needs a non-stub backend or a static-matched risky prompt.
+**Repo state**: the four `qa-*.md` files are modified in the working tree from restore and update. Per CONTRACT section 5 they are stored on the status branch, not committed.
+**Next Slot C candidate**: #21 (`caro run / generate / render / history`, last tested 2026-11-21), the oldest testable row after #29. #29 keeps its date and is retested once #1269 is fixed.
+
+---
+
 ## 2026-12-17 — Scheduled run (Slot A + Slot B none + Slot C #31)
 
 **Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-17 14:07 UTC.
