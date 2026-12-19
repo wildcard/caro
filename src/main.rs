@@ -572,7 +572,8 @@ enum Commands {
 
     /// Generate shell completion scripts
     Completion {
-        /// Shell to generate completions for (bash, zsh, fish)
+        /// Shell to generate completions for
+        #[arg(value_parser = ["bash", "zsh", "fish", "powershell"])]
         shell: String,
     },
 

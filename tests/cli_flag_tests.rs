@@ -253,3 +253,35 @@ fn test_subcommand_rejects_unsupported_backend_at_parse_time() {
     assert_eq!(code, 2, "clap usage error expected, stderr:\n{stderr}");
     assert!(stderr.contains("invalid value 'ollama'"), "{stderr}");
 }
+
+// =============================================================================
+// #1750: `caro completion` rejects shells it has no script for
+// =============================================================================
+
+#[test]
+fn completion_help_lists_supported_shells() {
+    let runner = CliRunner::new();
+    let (stdout, stderr, code) = runner.run(&["completion", "--help"]);
+    assert_eq!(code, 0, "stderr:\n{stderr}");
+    assert!(
+        stdout.contains("[possible values: bash, zsh, fish, powershell]"),
+        "help should list exactly the accepted shells:\n{stdout}"
+    );
+}
+
+#[test]
+fn completion_rejects_unknown_shell_at_parse_time() {
+    let runner = CliRunner::new();
+    for shell in ["nope", "elvish", ""] {
+        let (stdout, stderr, code) = runner.run(&["completion", shell]);
+        assert_eq!(
+            code, 2,
+            "clap usage error expected for {shell:?}, stderr:\n{stderr}"
+        );
+        assert!(stderr.contains("error:"), "{stderr}");
+        assert!(
+            stdout.is_empty(),
+            "no script expected for {shell:?}:\n{stdout}"
+        );
+    }
+}
