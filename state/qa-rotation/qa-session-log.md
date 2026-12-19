@@ -4023,3 +4023,15 @@ After committing the partial-pass log above, I rebuilt with default features (`c
 - **Gaps**: #20 (Ollama) untestable, binary absent. #1 (CLI smoke, last 2026-10-11) is covered by Slot A each run, so it was not chosen for Slot C. Slot A used a debug build; no embedded model was available, so inference was not exercised.
 - **Next Slot C candidate**: #15 (`caro --output json`), last tested 2026-11-13. Tie with #16 on the same date, lowest number first.
 
+
+## 2026-12-19 - qa-rotation scheduled run
+
+**Result**: Succeeded. Findings 0 new (P0 0, P1 0). No issue filed or commented; the two matched open issues (#1777, #1778) had no new evidence.
+
+- **Preflight**: checkout at `aa1b0e6`; `cargo`, `gh`, `python3`, `bin/routine-status` present. `gh auth status` reports `GH_TOKEN` invalid, but repo-scoped REST works. Search API returns 403 in this session, so duplicate checks used repo-scoped issue lookups.
+- **State**: all four `qa-*` files restored with `state get <file>` (exit 0; the file argument is a bare name, not a path). Matrix and log updated; backlog and flakes unchanged.
+- **Slot A (PASS, `aa1b0e6`)**: `cargo build --no-default-features --features embedded-cpu` debug, 57.9 s, rc 0. `--version` rc 0 (`caro 1.5.0 (aa1b0e6 2026-11-02)`). `--help` rc 0 (118 lines). `doctor` rc 0 ("No ready backend": no model, Ollama absent; expected). `--dry-run "list files in current directory"` gave `ls -la`, rc 0.
+- **Slot B (none)**: `search/issues` `is:pr is:merged merged:>=2026-11-03` returned 0. `origin/main` is `aa1b0e6`.
+- **Slot C #21 (FAIL, known)**: `caro new listdemo` created `tasks/listdemo.caro`. `generate listdemo` wrote mock `echo "<first thing to do>"` steps (matches open #1777). `run --dry-run listdemo` rc 0 printed the same placeholders. `history listdemo` rc 0. `render listdemo` rc 0. #1778 unchanged (open; no `caro upgrade` in this check).
+- **Gaps**: #20 (Ollama) untestable; no ollama binary. No model inference. The `generate` evidence used an unfilled scaffold, so it is consistent with #1777 but does not prove a filled-intent case.
+- **Next Slot C candidate**: #22 (`caro experiment / adopt / why`), last tested 2026-11-22; #1779 open.
