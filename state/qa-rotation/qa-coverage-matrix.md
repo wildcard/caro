@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-18
+**Last updated**: 2026-12-19
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -21,6 +21,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-16 | PASS (aa1b0e6, debug build embedded-cpu, BUILD_RC=0 1m 14s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 (telemetry prompt on unconfigured HOME, isolated HOME rerun also rc 0); FLAKE-001 not triggered |
 | 2026-12-17 | PASS (aa1b0e6, debug build embedded-cpu, BUILD_RC=0 1m 13s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 with stdin closed (`</dev/null`) and isolated HOME. FLAKE-001 not triggered. A first attempt with open stdin hung past 120 s on telemetry consent (harness artifact, not filed) |
 | 2026-12-18 | PASS (aa1b0e6, debug build embedded-cpu 1m 00s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 with stdin closed and isolated HOME. FLAKE-001 not triggered |
+| 2026-12-19 | PASS (aa1b0e6, debug build embedded-cpu 58s, BUILD_RC=0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 with stdin closed and isolated HOME. FLAKE-001 not triggered |
 | 2026-05-23 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 reproduced (2nd total, 16-day gap; 7-day window clean); new --edit flag present |
 | 2026-05-24 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; v1.4.0 confirmed shipped |
 | 2026-05-25 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; #1044 verified closed; Slot B revealed P1 regression (#1169) |
@@ -136,7 +137,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 18 | `caro test --backend static` eval harness | cli | 2026-12-12 | PASS (11/11 at aa1b0e6: website claim 4/4, natural variant 5/5, edge 2/2) | (earlier: 2026-11-12 run, #1764; the 2026-11-12 PASS came from prior session PR #1373, unmerged) |
 | 19 | Embedded model backend command quality | embedded | 2026-11-24 | FAIL (non-static prompts get the cpu.rs stub reply) | [#1523](https://github.com/wildcard/caro/issues/1523) (expected FAIL: same cpu.rs:63 bug as surface #10); [#1269](https://github.com/wildcard/caro/issues/1269) |
 | 20 | Ollama backend (requires ollama installed) | ollama | never | — | — |
-| 21 | CaroML: `caro run / generate / render / history` | cli | 2026-11-21 | FAIL (render, history, run --dry-run, export work; `generate` is mock-only and writes `echo "<intent>"` steps) | [#1777](https://github.com/wildcard/caro/issues/1777), [#1778](https://github.com/wildcard/caro/issues/1778) |
+| 21 | CaroML: `caro run / generate / render / history` | cli | 2026-12-19 | FAIL (2026-12-19 at aa1b0e6: `caro new listdemo`, then `generate` writes the mock `echo "<first thing to do>"` steps, `run --dry-run` prints them, `history` and `render` rc 0; same as the 2026-11-21 result; no new defect) | [#1777](https://github.com/wildcard/caro/issues/1777), [#1778](https://github.com/wildcard/caro/issues/1778) |
 | 22 | CaroML: `caro experiment / adopt / why` | cli | 2026-11-22 | FAIL (`why`, `history`, error paths work; `adopt` of the printed id promotes only the last step) | [#1779](https://github.com/wildcard/caro/issues/1779) |
 | 23 | CaroML: `caro do` Carofile job runner | cli | 2026-11-24 | FAIL (plans and errors OK; external aliases skip safety validation) | [#1784](https://github.com/wildcard/caro/issues/1784) |
 | 24 | `caro skill install` (bundled skill management) | cli | 2026-11-23 | FAIL (works only from the repo root) | [#1782](https://github.com/wildcard/caro/issues/1782) |
@@ -241,7 +242,8 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 - Slot C tie-break: when multiple surfaces share 'never', pick lowest `#` number unless context suggests a riskier surface is more valuable to exercise. Skip surfaces where Result = N/A (disabled/unreachable commands).
 - Website surfaces (#25, #26) can be tested with `curl` + Python parsing alone — no caro build needed.
 - Surfaces requiring model download (#19, #20) should be tested from an environment with a pre-downloaded model; note in session log if sandbox blocks download.
-- Next Slot C candidates (tie on 'never', pick lowest #): surface #11 (`caro ai --continue-session`), surface #12 (`caro assess`).
+- 2026-12-19: Slot C #21 tested (FAIL, known #1777/#1778). #20 Ollama skipped again (no ollama binary). Next Slot C candidate: #22 (`caro experiment / adopt / why`, last tested 2026-11-22, oldest dated surface after #21).
+- Next Slot C candidates (historical, tie on 'never', pick lowest #): surface #11 (`caro ai --continue-session`), surface #12 (`caro assess`).
 - Surface #14 (`config get/set/show/reset`): partially passes — `show` and `reset` work; `get` and `set` only support 4 keys (`backend`, `model-name`, `shell`, `safety`); `telemetry.enabled` rejected (P1, see #1332).
 - Next Slot C candidate: surface #11 (`caro ai --continue-session`) or #12 (`caro assess`) — both 'never'.
 - Surfaces #25/#26 flagged for priority: touched by PRs #1155–#1159 (brand design system) and #1327 (canonical pet domains) merged 2026-07-12 to 2026-07-14.
