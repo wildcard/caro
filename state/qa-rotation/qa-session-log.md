@@ -4035,3 +4035,18 @@ After committing the partial-pass log above, I rebuilt with default features (`c
 - **Slot C #21 (FAIL, known)**: `caro new listdemo` created `tasks/listdemo.caro`. `generate listdemo` wrote mock `echo "<first thing to do>"` steps (matches open #1777). `run --dry-run listdemo` rc 0 printed the same placeholders. `history listdemo` rc 0. `render listdemo` rc 0. #1778 unchanged (open; no `caro upgrade` in this check).
 - **Gaps**: #20 (Ollama) untestable; no ollama binary. No model inference. The `generate` evidence used an unfilled scaffold, so it is consistent with #1777 but does not prove a filled-intent case.
 - **Next Slot C candidate**: #22 (`caro experiment / adopt / why`), last tested 2026-11-22; #1779 open.
+
+
+## 2026-12-20 - qa-rotation scheduled run
+
+**Result**: Succeeded. Findings 0 new (P0 0, P1 0). One new piece of evidence posted: a Linux reproduction on existing open issue #1723. No new issue filed.
+
+- **Preflight**: checkout at `aa1b0e6`; `cargo`, `gh`, `python3`, `jq`, `bin/routine-status` present. `gh auth status` reports `GH_TOKEN` invalid, but repo REST calls work. Issue-search API was not needed; duplicate checks used `repos/wildcard/caro/issues` listings.
+- **State**: all four `qa-*` files restored with `state get qa-rotation <file>` (rc 0 each). Local copies replaced, then written back.
+- **Slot A (PASS with `</dev/null`)**: `cargo build --no-default-features --features embedded-cpu` debug, 59.8 s, rc 0. `--version` rc 0 (`caro 1.5.0 (aa1b0e6 2026-11-02)`). `--help` rc 0 (118 lines). `doctor` rc 0 (no model, Ollama absent). `--dry-run "list files in current directory" </dev/null` gave `ls -la`, rc 0.
+- **Slot A caveat (open #1723)**: the first `--dry-run` ran with the tool's open stdin and hung past 120 s. It was stopped and retried. Reproduced on Linux with a fresh HOME: an open pipe gives rc 124 with no output, an empty pipe or `/dev/null` gives rc 0. The hang persisted after telemetry consent was written, so the telemetry prompt is not the cause. Comment added to #1723 with this evidence.
+- **Slot B (none)**: `origin/main` is `aa1b0e6`. No PRs merged since 2026-11-03.
+- **Slot C #22 `caro experiment / adopt / why` (FAIL, existing #1779)**: reproduced exactly at `aa1b0e6`. `experiment` printed one id (`gen_2026-12-20_linux_d_step2`). `adopt --variant` with that id promoted only step 2; steps 0 and 1 kept the old variant active. `adopt` with the `caro history` id `gen_2026-12-20_linux_d` returned "not found in lock". `why`, `history` and error paths work. Same revision as the 2026-11-22 run, so no new comment on #1779.
+- **Gaps**: #20 (Ollama) untestable, binary absent. No model inference exercised (embedded model not available). Search API not used.
+- **Next Slot C candidate**: #24 (`caro skill install`, last tested 2026-11-23), the oldest testable row. Then #19 and #23 (both 2026-11-24).
+
