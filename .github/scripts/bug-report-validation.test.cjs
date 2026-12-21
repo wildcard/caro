@@ -66,7 +66,7 @@ test('run: epic+bug issue like #792 makes no GitHub writes', async () => {
   assert.deepEqual(calls, []);
 });
 
-test('run: epic+bug with a waiting label (like #661) keeps it', async () => {
+test('run: epic+bug with a waiting label (legacy bot label, like #661) keeps it', async () => {
   const { github, calls } = fakeGithub({
     events: [labeled(BOT, '2026-01-10T10:00:00Z')], comments: [feedback('2026-01-10T10:00:01Z')]
   });
@@ -96,6 +96,7 @@ test('complete bug gets thanks and no label change', () => {
   assert.deepEqual(plan.validation.issues, []);
   assert.equal(plan.addWaiting, false);
   assert.equal(plan.comment, 'thanks');
+  assert.equal('removeWaiting' in plan, false, 'there is no removal action at all');
 });
 
 test('non-bug, non-epic issue is skipped', () => {
@@ -114,8 +115,71 @@ test('run: incomplete bug adds label and posts feedback once', async () => {
   assert.deepEqual(again.calls, [['addLabels', ['awaiting-response']]]);
 });
 
-test('run: complete bug removes the waiting label (unchanged behaviour)', async () => {
-  const { github, calls } = fakeGithub();
-  await v.run({ github, context: ctx(['bug', 'awaiting-response'], COMPLETE_BODY) });
-  assert.deepEqual(calls, [['removeLabel', 'awaiting-response'], ['createComment', '## ✅ Bug Report Validated']]);
+test('feedback comment no longer promises automatic removal', async () => {
+  let body = '';
+  const { github } = fakeGithub();
+  github.rest.issues.createComment = async (a) => { body = a.body; };
+  await v.run({ github, context: ctx(['bug'], INCOMPLETE_BODY) });
+  assert.ok(!body.includes('automatically removed'));
+  assert.ok(body.includes('A maintainer will remove the `awaiting-response` label'));
+});
+
+// ---- ownership is ambiguous: the label is always kept --------------------
+// These reproduce the review cases against the earlier proximity design
+// (commit ddc5af4), where each of them led to a removal.
+
+const COMPLETE_WITH_WAITING = ['bug', 'awaiting-response'];
+
+test('ambiguous A: validator comment BEFORE another bot label event -> kept', async () => {
+  const { github, calls } = fakeGithub({
+    events: [labeled(BOT, '2026-11-25T14:01:30Z')], comments: [feedback('2026-11-25T14:00:00Z')]
+  });
+  await v.run({ github, context: ctx(COMPLETE_WITH_WAITING, COMPLETE_BODY) });
+  assert.deepEqual(removals(calls), []);
+});
+
+test('ambiguous B: another bot workflow labels 5 s before the validator comments -> kept', async () => {
+  const { github, calls } = fakeGithub({
+    events: [labeled(BOT, '2026-11-25T14:00:00Z')], comments: [feedback('2026-11-25T14:00:05Z')]
+  });
+  await v.run({ github, context: ctx(COMPLETE_WITH_WAITING, COMPLETE_BODY) });
+  assert.deepEqual(removals(calls), []);
+});
+
+test('ambiguous C: label added by someone else before our no-op addLabels -> no ownership claim, later kept', async () => {
+  // Payload snapshot has no label; someone adds it; our addLabels succeeds
+  // as a no-op. The validator must not record or imply that it owns it.
+  const first = fakeGithub();
+  await v.run({ github: first.github, context: ctx(['bug'], INCOMPLETE_BODY) });
+  assert.ok(!first.calls.some(c => c[0] === 'updateComment'));
+  // Later the reporter completes the issue: the label stays.
+  const later = fakeGithub({ events: [labeled(BOT, '2026-11-25T14:00:00Z')], comments: [feedback('2026-11-25T14:00:01Z')] });
+  await v.run({ github: later.github, context: ctx(COMPLETE_WITH_WAITING, COMPLETE_BODY) });
+  assert.deepEqual(removals(later.calls), []);
+});
+
+test('ambiguous D: legacy label from the old validator (comment 1 s later) -> kept', async () => {
+  const { github, calls } = fakeGithub({
+    events: [labeled(BOT, '2026-11-25T14:22:30Z')], comments: [feedback('2026-11-25T14:22:31Z')]
+  });
+  await v.run({ github, context: ctx(COMPLETE_WITH_WAITING, COMPLETE_BODY) });
+  assert.deepEqual(removals(calls), []);
+  assert.deepEqual(calls, [['createComment', '## ✅ Bug Report Validated']]);
+});
+
+test('manual: maintainer-added waiting label on a complete bug -> kept', async () => {
+  const { github, calls } = fakeGithub({ events: [labeled('wildcard', '2026-11-25T14:00:00Z')] });
+  await v.run({ github, context: ctx(COMPLETE_WITH_WAITING, COMPLETE_BODY) });
+  assert.deepEqual(removals(calls), []);
+});
+
+test('validator never reads issue events (no provenance guessing)', async () => {
+  let asked = false;
+  const { github } = fakeGithub();
+  const orig = github.paginate;
+  github.paginate = async (fn, a) => { if (fn === 'listEvents') asked = true; return orig(fn, a); };
+  for (const labels of [['bug'], COMPLETE_WITH_WAITING, ['bug', 'epic', 'awaiting-response']]) {
+    await v.run({ github, context: ctx(labels, COMPLETE_BODY) });
+  }
+  assert.equal(asked, false);
 });

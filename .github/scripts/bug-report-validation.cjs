@@ -9,8 +9,13 @@
 // - Epic / tracking issues are not bug reports. They are never validated,
 //   never get a feedback or thank-you comment, and never get the waiting
 //   label added, even when they also carry the `bug` label (#792).
-// - Waiting-label behaviour for real bug reports is unchanged from the old
-//   inline script: added when incomplete, removed when complete.
+// - The validator may ADD awaiting-response to an incomplete bug report, but
+//   it never REMOVES it. GitHub cannot tell us who added a label: every
+//   workflow that uses GITHUB_TOKEN appears as github-actions[bot], issue
+//   events carry no workflow or run id, and addLabels succeeds silently when
+//   the label is already there. Timing correlation with our own comment is
+//   not proof. So every existing waiting label, legacy ones included, is
+//   treated as possibly manual and is left for a maintainer to remove.
 
 const WAITING_LABEL = 'awaiting-response';
 const BOT_LOGIN = 'github-actions[bot]';
@@ -106,13 +111,13 @@ function validateBody(body) {
 
 // Pure decision function. Returns what the validator should do.
 //   comment: 'feedback' | 'thanks' | null
+// There is deliberately no "remove waiting label" action (see header).
 function planActions({ labels, body }) {
   const names = labelNames(labels);
   const hasWaiting = names.includes(WAITING_LABEL);
   const plan = {
     kind: 'skip',
     addWaiting: false,
-    removeWaiting: false,
     comment: null,
     validation: null
   };
@@ -131,7 +136,6 @@ function planActions({ labels, body }) {
   plan.validation = validation;
   if (validation.isComplete) {
     plan.kind = 'complete-bug';
-    plan.removeWaiting = hasWaiting;
     plan.comment = 'thanks';
   } else {
     plan.kind = 'incomplete-bug';
@@ -168,7 +172,7 @@ function createFeedbackComment(issuesList, warningsList, isIncomplete) {
     comment += '1. Click "Edit" on your original issue description\n';
     comment += '2. Fill in the missing information\n';
     comment += '3. Click "Update comment"\n\n';
-    comment += 'The `awaiting-response` label will be automatically removed once all required information is provided.\n\n';
+    comment += 'A maintainer will remove the `awaiting-response` label once all required information is provided.\n\n';
   }
 
   comment += '### Need Help?\n\n';
@@ -194,6 +198,8 @@ async function run({ github, context }) {
   const issue = context.payload.issue;
   const { owner, repo } = context.repo;
   const issue_number = issue.number;
+  const hasWaiting = labelNames(issue.labels).includes(WAITING_LABEL);
+
   const plan = planActions({ labels: issue.labels, body: issue.body });
   console.log(`#${issue_number}: ${plan.kind}`);
 
@@ -201,10 +207,8 @@ async function run({ github, context }) {
     await github.rest.issues.addLabels({ owner, repo, issue_number, labels: [WAITING_LABEL] });
     console.log('Added ' + WAITING_LABEL + ' label');
   }
-  if (plan.removeWaiting) {
-    await github.rest.issues.removeLabel({ owner, repo, issue_number, name: WAITING_LABEL })
-      .catch(err => console.log('Label removal failed (may not exist): ' + err.message));
-    console.log('Removed ' + WAITING_LABEL + ' label');
+  if (plan.kind === 'complete-bug' && hasWaiting) {
+    console.log(WAITING_LABEL + ' is present; leaving it for a maintainer (provenance unknown)');
   }
 
   if (!plan.comment) {

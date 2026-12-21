@@ -27,7 +27,8 @@ jobs:
           # Logic lives in .github/scripts/bug-report-validation.cjs so it can be
           # unit-tested (see Harness Lint). The script reads the issue body from
           # context.payload; nothing is interpolated into a shell.
-          # Epic/tracking issues are skipped.
+          # Epic/tracking issues are skipped. awaiting-response may be added but
+          # is never removed automatically: its author cannot be proven.
           script: |
             const { run } = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/bug-report-validation.cjs`);
             await run({ github, context });
