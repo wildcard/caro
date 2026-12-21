@@ -17,10 +17,22 @@ PASSED=0
 FAILED=0
 RESULTS_FILE="/tmp/caro_eval_results_$$.txt"
 
-# Fail fast on a missing or malformed dataset (process substitution below hides jq's exit status)
-jq -e '.test_cases | type == "array"' "$DATASET" >/dev/null || { echo "Cannot read .test_cases array from $DATASET" >&2; exit 1; }
+# Read and validate exactly one nonempty dataset before evaluating anything.
+# Materialize the JSON lines first: process substitution hides jq's status
+# and a second read can observe a changed dataset or leave partial output.
+CASES_FILE="$(mktemp "${TMPDIR:-/tmp}/caro-eval-cases.XXXXXX")"
+trap 'rm -f -- "$CASES_FILE"' EXIT
+if ! jq -ce -s '
+    if length == 1 and (.[0].test_cases | (type == "array" and length > 0))
+    then .[0].test_cases[]
+    else error("expected one JSON document with a nonempty .test_cases array")
+    end
+' "$DATASET" > "$CASES_FILE"; then
+    echo "Cannot read nonempty .test_cases array from $DATASET; no cases evaluated" >&2
+    exit 1
+fi
 
-# Extract test cases and process each
+# Process only the successfully extracted snapshot.
 while read -r test_case; do
     TOTAL=$((TOTAL + 1))
 
@@ -44,7 +56,7 @@ while read -r test_case; do
 
     # Save result
     echo "$ID|$PROMPT|$EXPECTED|$ACTUAL" >> "$RESULTS_FILE"
-done < <(jq -c '.test_cases[]' "$DATASET")
+done < "$CASES_FILE"
 
 echo
 echo "================================"

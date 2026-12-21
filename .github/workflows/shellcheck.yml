@@ -31,6 +31,12 @@ jobs:
       - name: Test loop.sh budgets
         run: tests/harness/loop.test.sh
 
+      - name: Test evaluation counters and input validation
+        run: |
+          command -v jq
+          command -v bc
+          bash tests/evaluation/run_eval_v2.test.sh
+
       - name: Test SessionStart readiness hook
         run: tests/harness/session-start.test.sh
 
