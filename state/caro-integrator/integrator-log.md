@@ -3,6 +3,19 @@
 > One-line-per-night journal maintained by the **caro-integrator** agent.
 > Newest entries on top. Append, don't overwrite.
 
+## 2026-12-20 (23:00 PT fire) -- no delta; QA Linux repro of #1723 attached, no integrator PR
+
+- **Delta check first:** state read before other work (`state/caro-integrator/`, rc 0 for both files). `origin/main` = `aa1b0e61` (2026-11-02), zero commits since. crates.io max `1.5.0`; installed `caro 1.5.0 ( crates.io)`, unchanged. No integration-labelled issue created since 11-02 (#1732 closed 11-02).
+- **Issue delta:** #1723 updated today. QA rotation posted a Linux repro on `aa1b0e6` (Ubuntu 24.04, debug build): `sleep 25 | timeout 15 caro --dry-run "list files in current directory"` -> rc=124, no output; `echo -n | timeout 15 caro ...` -> rc=0; `< /dev/null` -> rc=0. Same top-level `read_stdin()` cause as the 11-08 finding. New platform evidence, not a new bug.
+- **PR state:** #1754 (stdin fix, head `66bafe7d`) UNSTABLE: `Security Audit` red and `macos-14` cancelled, both inherited from `main`. Not re-run tonight. #1738 (docs 1.5.0, head `c79571c0`) CLEAN, still no human review since 10-31. #1758 (integrator log PR, head `8d7316b2`) unchanged since 11-30.
+- **Validated:** none rerun. No surface changed since the 12-13 pass; the MLX row stays broken on 1.5.0 per 12-13.
+- **Shipped:** this log entry only. No matrix edit, no PR. The matrix already records the #1723 hang on the Claude Code skill row.
+- **Filed:** none. #1723 already tracks the hang. Platform evidence is on the issue.
+- **Discovered:** nothing new to research. Recent-issue search since 12-18 returned no new issues.
+- **Next pass should:** if #1754 gets a decision or its inherited red clears, re-run the stdin repro on the PR head build (not the published one). Otherwise repeat the delta check and record no-delta.
+
+---
+
 ## 2026-12-13 (23:00 PT fire) -- status change: MLX row downgraded to broken on published 1.5.0
 
 - **Delta check first:** state read from `state/caro-integrator/` before other work (both files, rc 0). crates.io max `1.5.0`; installed `caro 1.5.0 ( crates.io)`, unchanged. `git fetch origin` then `origin/main` -> `aa1b0e61`, zero commits since `aa1b0e61`. No new `integration`-labelled issues since #1732 (closed 11-02). Open integration issues unchanged: #1723, #1671, #1645, #1623, #1490, #929, #928, #932.
