@@ -1,18 +1,18 @@
 # v2.0.0 Release State
 
-**Last Updated**: 2026-12-14 (weekly planning agent run)
+**Last Updated**: 2026-12-21 (weekly planning agent run)
 **Routine ID**: `trig_01KTFtDwFfs4xHiJ2JVbCgEV`
 **Schedule**: Every Monday at 09:00 AM PDT (16:00 UTC)
 **Manage at**: https://claude.ai/code/routines/trig_01KTFtDwFfs4xHiJ2JVbCgEV
 
 ## Current Status
 
-**Completion**: 58.0% (29/50 GitHub milestone items: 21 open, 29 closed). Unchanged since 2026-12-07.
+**Completion**: 59.2% (29/49 milestone items: 20 open, 29 closed; prior record 21 open, 50 total).
 **Core feature completion**: 0% (0/5 gantt features implemented)
 **Open blockers**: 2 (Gate 1 transcripts; target date reset)
 **Target release**: June 30, 2026 → **167 DAYS OVERDUE**
 **Status**: BLOCKED — requires target date reset (owner input)
-**Merges since 2026-11-02**: none. `main` head is aa1b0e6 (#1740).
+**Merges since 2026-11-02**: none. `main` head is aa1b0e6 (#1740), unchanged since 2026-11-02.
 
 ## Blockers
 
@@ -56,6 +56,7 @@
 | 2026-11-30 | `state/weekly-planning/2026-11-30-weekly-demo.md` | n/a (state, no PR) |
 | 2026-12-07 | `state/weekly-planning/2026-12-07-weekly-demo.md` | n/a (state, no PR) |
 | 2026-12-14 | `state/weekly-planning/2026-12-14-weekly-demo.md` | n/a (state, no PR) |
+| 2026-12-21 | `state/weekly-planning/2026-12-21-weekly-demo.md` | n/a (state, no PR) |
 
 ## Notes
 
