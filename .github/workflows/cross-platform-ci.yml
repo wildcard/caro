@@ -16,7 +16,7 @@ name: Cross-Platform CI
 # Windows on every PR — so the floor of cross-platform coverage is preserved.
 #
 # This workflow now runs a small redundancy matrix on supported targets to
-# catch any drift specific to multiple OS minor versions. Any future BSD or
+# catch any drift specific to OS versions and architectures. Any future BSD or
 # exotic-distro coverage requires either real platform support in src/ or a
 # separate PR re-introducing the matrix entry with verified-green CI.
 
@@ -31,6 +31,7 @@ on:
       - 'Cargo.lock'
       - 'build.rs'
       - '.github/workflows/cross-platform-ci.yml'
+      - '.github/scripts/check-cross-platform-summary.sh'
   pull_request:
     branches: [main]
     paths:
@@ -41,6 +42,7 @@ on:
       - 'Cargo.lock'
       - 'build.rs'
       - '.github/workflows/cross-platform-ci.yml'
+      - '.github/scripts/check-cross-platform-summary.sh'
 
 env:
   CARGO_TERM_COLOR: always
@@ -49,7 +51,7 @@ env:
 jobs:
   # ============================================================================
   # Supported-platform redundancy matrix
-  # Runs against the OS minor versions caro promises to support.
+  # Runs against supported OS versions and architectures.
   # ============================================================================
 
   supported-platform-tests:
@@ -62,8 +64,12 @@ jobs:
         os:
           - ubuntu-latest
           - ubuntu-22.04
+          # Hosted runner coverage is not the product support floor.
+          # macOS 14 runtime compatibility is unverified after runner retirement.
+          # Rolling Apple Silicon image, alongside the explicit macOS CI baseline.
           - macos-latest
-          - macos-14
+          - macos-15-intel
+          - macos-15
 
     steps:
       - name: Checkout repository
@@ -107,18 +113,14 @@ jobs:
     needs: [supported-platform-tests]
     if: always()
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Test cross-platform summary outcomes
+        run: python3 tests/harness/cross_platform_summary_test.py
+
       - name: Check job results
         env:
           PLATFORM_RESULT: ${{ needs.supported-platform-tests.result }}
-        run: |
-          echo "=== Cross-Platform CI Summary ==="
-          echo ""
-          echo "Supported-platform tests: $PLATFORM_RESULT"
-          echo ""
-
-          if [[ "$PLATFORM_RESULT" == "failure" ]]; then
-            echo "::error::Cross-platform tests failed!"
-            exit 1
-          fi
-
-          echo "=== All cross-platform tests passed! ==="
+        run: bash .github/scripts/check-cross-platform-summary.sh
