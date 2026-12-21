@@ -28,6 +28,12 @@ jobs:
       - name: Test Homebrew formula updates
         run: python3 -m unittest discover -s scripts/tests -p 'test_homebrew_formula.py'
 
+      - name: Test bug report validator
+        # Regression guard for .github/workflows/bug-report-validation.yml:
+        # epic/tracking issues are skipped.
+        # Uses the runner's Node; no install, no token use.
+        run: node --test .github/scripts/bug-report-validation.test.cjs
+
       - name: Lint the harness
         # The warning budget lives in scripts/harness-budget.json, so lowering
         # it never edits this workflow. It must equal the warning count: the PR
