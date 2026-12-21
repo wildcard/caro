@@ -41,7 +41,7 @@
 
 - PR #1769 ("chore(v2.0.0): weekly planning report 2026-11-16") is still open, from the
   pre-state-storage flow (CONTRACT.md §5). Owner to close.
-- Eval regression seen 2026-12-14: `cargo test --test evaluation` exit 1, 23 of 101 failed.
+- Eval regression seen 2026-12-14 and 2026-12-21: `cargo test --test evaluation` exit 1, 23 of 101 failed. Not yet investigated.
   Not yet investigated.
 
 ## Weekly Reports
