@@ -62,7 +62,9 @@ jobs:
         os:
           - ubuntu-latest
           - ubuntu-22.04
-          # Rolling Apple Silicon image, alongside the explicit macOS baseline.
+          # Hosted runner coverage is not the product support floor.
+          # macOS 14 runtime compatibility is unverified after runner retirement.
+          # Rolling Apple Silicon image, alongside the explicit macOS CI baseline.
           - macos-latest
           - macos-15-intel
           - macos-15
@@ -118,8 +120,8 @@ jobs:
           echo "Supported-platform tests: $PLATFORM_RESULT"
           echo ""
 
-          if [[ "$PLATFORM_RESULT" == "failure" ]]; then
-            echo "::error::Cross-platform tests failed!"
+          if [[ "$PLATFORM_RESULT" != "success" ]]; then
+            echo "::error::Cross-platform tests did not succeed ($PLATFORM_RESULT)."
             exit 1
           fi
 
