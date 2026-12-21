@@ -17,9 +17,9 @@ trap 'rm -rf "$TMP"' EXIT
 # either, loop.sh cannot enforce its per-iteration limit, so there is nothing
 # to test here.
 if command -v timeout >/dev/null 2>&1; then
-  TIMEOUT=timeout
+  TIMEOUT="timeout"
 elif command -v gtimeout >/dev/null 2>&1; then
-  TIMEOUT=gtimeout
+  TIMEOUT="gtimeout"
 else
   echo "SKIP: loop.sh budget tests need timeout or gtimeout"
   exit 0

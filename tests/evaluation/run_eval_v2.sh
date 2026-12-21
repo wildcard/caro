@@ -17,8 +17,11 @@ PASSED=0
 FAILED=0
 RESULTS_FILE="/tmp/caro_eval_results_$$.txt"
 
+# Fail fast on a missing or malformed dataset (process substitution below hides jq's exit status)
+jq -e '.test_cases | type == "array"' "$DATASET" >/dev/null || { echo "Cannot read .test_cases array from $DATASET" >&2; exit 1; }
+
 # Extract test cases and process each
-jq -c '.test_cases[]' "$DATASET" | while read -r test_case; do
+while read -r test_case; do
     TOTAL=$((TOTAL + 1))
 
     ID=$(echo "$test_case" | jq -r '.id')
@@ -41,7 +44,7 @@ jq -c '.test_cases[]' "$DATASET" | while read -r test_case; do
 
     # Save result
     echo "$ID|$PROMPT|$EXPECTED|$ACTUAL" >> "$RESULTS_FILE"
-done
+done < <(jq -c '.test_cases[]' "$DATASET")
 
 echo
 echo "================================"
