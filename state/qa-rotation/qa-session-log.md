@@ -4050,3 +4050,13 @@ After committing the partial-pass log above, I rebuilt with default features (`c
 - **Gaps**: #20 (Ollama) untestable, binary absent. No model inference exercised (embedded model not available). Search API not used.
 - **Next Slot C candidate**: #24 (`caro skill install`, last tested 2026-11-23), the oldest testable row. Then #19 and #23 (both 2026-11-24).
 
+## 2026-12-21 (caro-qa-agent, scheduled daily rotation)
+
+- **Preflight**: checkout on `claude/laughing-cannon-rgn72g` at aa1b0e6. cargo, git, python3, gh present. `gh auth status` reports GH_TOKEN invalid, but REST reads work (`repos/wildcard/caro`). shellcheck absent (SessionStart hook); this routine does not use it.
+- **State**: all four `qa-*` files restored with `state get qa-rotation <file>` (rc 0 each) and written to the bootstrap path `.claude/memory/`.
+- **Slot A (PASS with `</dev/null`)**: `cargo build --no-default-features --features embedded-cpu` debug, 66 s, rc 0. `--version` rc 0 (`caro 1.5.0 (aa1b0e6 2026-11-02)`). `--help` rc 0 (118 lines). `doctor` rc 0 (no model, Ollama absent). `--dry-run "list files in current directory" </dev/null` gave `ls -la`, rc 0. Open-stdin hang (#1723) not exercised this run.
+- **Slot B (none)**: `origin/main` is `aa1b0e61`, committed 2026-11-02. No PRs merged since the 2026-11-02 baseline.
+- **Slot C #24 `caro skill install` (FAIL, existing #1782)**: run from an empty directory, the command exits 1 with "Error: skill source not found at .claude/skills/caro-scaffold". Run from the repo root with an isolated HOME, install and uninstall both return rc 0. Same symptom as #1782, with no new evidence, so no comment.
+- **Findings**: 0 new. No issue filed. P0 0, P1 0.
+- **Gaps**: #20 (Ollama) untestable, binary absent. No model inference exercised. `gh auth status` token invalid; REST used.
+- **Next Slot C candidate**: #19 (embedded model command quality, last tested 2026-11-24). Tie with #23 at that date; lowest # first.
