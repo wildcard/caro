@@ -11,8 +11,14 @@ permissions:
 jobs:
   validate-bug-report:
     runs-on: ubuntu-latest
-    # Only run on issues labelled bug; the script skips epic/tracking issues.
-    if: contains(github.event.issue.labels.*.name, 'bug')
+    # No payload filter: the event is only a trigger. The script fetches the
+    # latest issue and exits unless it is open, labelled bug, and not an
+    # epic/tracking issue.
+    # One run at a time per issue; a newer pending run replaces an older
+    # pending one, which is fine because every run reads the latest state.
+    concurrency:
+      group: bug-report-validation-${{ github.event.issue.number }}
+      cancel-in-progress: false
 
     steps:
       # Issue events run on the default branch, so this checks out trusted code.
@@ -25,10 +31,11 @@ jobs:
         uses: actions/github-script@v9
         with:
           # Logic lives in .github/scripts/bug-report-validation.cjs so it can be
-          # unit-tested (see Harness Lint). The script reads the issue body from
-          # context.payload; nothing is interpolated into a shell.
-          # Epic/tracking issues are skipped. awaiting-response may be added but
-          # is never removed automatically: its author cannot be proven.
+          # unit-tested (see Harness Lint). Issue text is read through the API
+          # inside JavaScript; nothing is interpolated into a shell.
+          # See the header of that file for the rules (epic skip, add-only
+          # awaiting-response, one reconciled feedback comment, recheck before
+          # every write).
           script: |
             const { run } = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/bug-report-validation.cjs`);
-            await run({ github, context });
+            await run({ github, context, core });

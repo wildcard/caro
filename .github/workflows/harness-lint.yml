@@ -30,7 +30,8 @@ jobs:
 
       - name: Test bug report validator
         # Regression guard for .github/workflows/bug-report-validation.yml:
-        # epics are skipped; awaiting-response is never removed automatically.
+        # epics skipped, add-only awaiting-response, latest-state reads,
+        # recheck before writes, one reconciled feedback comment.
         # Uses the runner's Node; no install, no token use.
         run: node --test .github/scripts/bug-report-validation.test.cjs
 
