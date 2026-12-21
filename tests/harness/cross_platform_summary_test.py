@@ -1,37 +1,27 @@
 #!/usr/bin/env python3
-"""Exercise the exact workflow summary script locally (requires PyYAML)."""
+"""Exercise the same Bash summary script used by CI; standard library only."""
 
 import os
 from pathlib import Path
 import subprocess
 import unittest
 
-import yaml
-
-
-WORKFLOW = Path(__file__).resolve().parents[2] / ".github/workflows/cross-platform-ci.yml"
+SUMMARY = Path(__file__).resolve().parents[2] / ".github/scripts/check-cross-platform-summary.sh"
 
 
 class CrossPlatformSummaryTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        workflow = yaml.safe_load(WORKFLOW.read_text())
-        job = workflow["jobs"]["cross-platform-summary"]
-        if job["if"] != "always()" or job["needs"] != ["supported-platform-tests"]:
-            raise AssertionError("Summary must run for all platform outcomes")
-        (step,) = [s for s in job["steps"] if s.get("name") == "Check job results"]
-        if step["env"]["PLATFORM_RESULT"] != "${{ needs.supported-platform-tests.result }}":
-            raise AssertionError("Summary must consume the platform matrix result")
-        cls.script = step["run"]
-
     def run_summary(self, result, expected):
-        env = dict(os.environ, PLATFORM_RESULT=result)
+        env = os.environ.copy()
+        if result is None:
+            env.pop("PLATFORM_RESULT", None)
+        else:
+            env["PLATFORM_RESULT"] = result
         proc = subprocess.run(
-            ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", self.script],
+            ["bash", "--noprofile", "--norc", "-eo", "pipefail", str(SUMMARY)],
             env=env, text=True, capture_output=True, check=False,
         )
         self.assertEqual(proc.returncode, expected, proc.stdout + proc.stderr)
-        self.assertIn(f"Supported-platform tests: {result}", proc.stdout)
+        self.assertIn(f"Supported-platform tests: {result or ''}", proc.stdout)
         self.assertEqual("All cross-platform tests passed!" in proc.stdout, expected == 0)
         self.assertEqual("::error::" in proc.stdout, expected != 0)
 
@@ -48,7 +38,7 @@ class CrossPlatformSummaryTest(unittest.TestCase):
         self.run_summary("skipped", 1)
 
     def test_unexpected_or_empty(self):
-        for result in ("", "unknown"):
+        for result in ("", "unknown", None):
             with self.subTest(result=result):
                 self.run_summary(result, 1)
 

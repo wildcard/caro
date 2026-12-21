@@ -31,6 +31,7 @@ on:
       - 'Cargo.lock'
       - 'build.rs'
       - '.github/workflows/cross-platform-ci.yml'
+      - '.github/scripts/check-cross-platform-summary.sh'
   pull_request:
     branches: [main]
     paths:
@@ -41,6 +42,7 @@ on:
       - 'Cargo.lock'
       - 'build.rs'
       - '.github/workflows/cross-platform-ci.yml'
+      - '.github/scripts/check-cross-platform-summary.sh'
 
 env:
   CARGO_TERM_COLOR: always
@@ -111,18 +113,14 @@ jobs:
     needs: [supported-platform-tests]
     if: always()
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Test cross-platform summary outcomes
+        run: python3 tests/harness/cross_platform_summary_test.py
+
       - name: Check job results
         env:
           PLATFORM_RESULT: ${{ needs.supported-platform-tests.result }}
-        run: |
-          echo "=== Cross-Platform CI Summary ==="
-          echo ""
-          echo "Supported-platform tests: $PLATFORM_RESULT"
-          echo ""
-
-          if [[ "$PLATFORM_RESULT" != "success" ]]; then
-            echo "::error::Cross-platform tests did not succeed ($PLATFORM_RESULT)."
-            exit 1
-          fi
-
-          echo "=== All cross-platform tests passed! ==="
+        run: bash .github/scripts/check-cross-platform-summary.sh
