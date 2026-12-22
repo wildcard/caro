@@ -21,6 +21,7 @@ Document flaky behaviours observed during QA runs. A flake observed 3+ times in 
 **Impact**: `caro ai --once` cannot complete in this environment — backend init blocks on model download with no timeout and no fallback. Use `caro --version`, `--help`, `doctor`, and `--dry-run` as proxy for binary health; use `cargo test --lib` for functional coverage.  
 **Occurrence log**:
 - 2026-05-07: observed once
+- 2026-12-22: not triggered (static matcher answered `--dry-run`; no model download attempted). Telemetry consent on a fresh HOME is a harness artifact, not FLAKE-001.
 - 2026-12-16: not triggered (`--dry-run` served by static matcher, rc 0)
 - 2026-12-10: not observed (`--dry-run` served by static matcher; no model download attempted) on `caro -p ... --dry-run` (pre-v1.5.0; static matcher fallback not yet present)
 - 2026-12-11: not observed (`--dry-run` on aa1b0e6 served by static matcher, rc 0; no model download)
