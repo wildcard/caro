@@ -4,6 +4,24 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-22 — Scheduled run (Slot A + Slot B none + Slot C #19 FAIL, new #1834)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-22 14:07 UTC.
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-511m8l`; `cargo 1.97.0`, `gh`, `python3` present; `bin/routine-status show` and `state get` work. `gh auth status` reports `GH_TOKEN` invalid, but REST calls succeed. `gh issue create` is refused (GraphQL); filing used `gh api -X POST repos/wildcard/caro/issues`. Shellcheck absent (session hook note; not needed for QA).
+**State source**: all four `qa-*` files restored with `bin/routine-status state get qa-rotation <bare-name>` (exit 0 each), from inside `.claude/memory`, before any other work.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `origin/main` and HEAD are both `aa1b0e6`.
+**Slot A (PASS)**: `cargo build --no-default-features --features embedded-cpu` (debug, rc 0, 56 s). `--version` rc 0. `--help` rc 0 (118 lines). `doctor` rc 0 ("No ready backend", no model, Ollama absent; expected). `--dry-run "list files in current directory"` rc 0, generated `ls -la`, with an isolated HOME and telemetry disabled in its config. FLAKE-001 not triggered.
+**Harness note (not a finding)**: a fresh isolated HOME shows the telemetry consent prompt. With stdin closed it exits 101. With a piped `n` the answer is read as the query, so the run printed `What exactly should be deleted?`. Setting `telemetry.enabled false` in the isolated config first removed the artifact.
+**Slot B (none)**: `gh api search/issues` `repo:wildcard/caro is:pr is:merged merged:>=2026-12-18` returned total_count 0. `origin/main` last commit 2026-11-02.
+**Slot C #19 (FAIL, known)**: on the embedded-cpu build with no model, non-static prompts "show the git branches merged into main last month" and "rename every jpg in this folder so the name starts with today's date" both return `What exactly should be deleted?` with rc 0 (CPU stub, #1269 / #1523). Static-covered prompts are answered by the static matcher, so they do not test the backend.
+**New finding**: [#1834](https://github.com/wildcard/caro/issues/1834) (P2). `caro --dry-run "count lines in all python files"` returns `wc $(find . -name '*.txt')` on every run (3 of 3). Pattern 34 at `src/backends/static_matcher.rs:670` matches the alternative `all`, and its template hardcodes `*.txt`. Search for `fp:qa-rotation/count-lines-txt-hardcoded`, "Pattern 34" and "Count lines, words" returned no match. Validator check: headings canonical; validator comment "Bug Report Validated"; no mismatch to record.
+**Findings**: 1 new (P0 0, P1 0, P2 1). No existing issue commented; #1523 and #1269 were reproduced again without new evidence beyond the 12-21 runs, so no comment.
+**Gaps**: #20 (Ollama) untestable, `ollama` binary absent. No model inference through the embedded backend (no model download this run), so #19 result describes the CPU stub path only, not model quality. The restored session log's latest entry was 12-18; entries for 12-19 to 12-21 exist in the matrix only.
+**Repo state**: the four `qa-*.md` files are modified in the working tree from restore and update. Per CONTRACT section 5 they are stored on the status branch, not committed.
+**Next Slot C candidate**: #23 (`caro do` Carofile job runner, last tested 2026-11-24, oldest testable row). #20 remains untestable.
+
+---
+
 ## 2026-12-18 — Scheduled run (Slot A + Slot B none + Slot C #29 inconclusive)
 
 **Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-18 14:07 UTC.
