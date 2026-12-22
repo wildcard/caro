@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-21
+**Last updated**: 2026-12-22
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -110,6 +110,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-09 | PASS | PASS (1.5.0, aa1b0e6) | PASS | PASS | PASS | Static matcher `ls -la`; telemetry notice shown, stdin EOF declined (expected); origin/main still aa1b0e6, Slot B none |
 | 2026-12-20 | PASS (aa1b0e6, debug build embedded-cpu 60s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`</dev/null`, `ls -la`, rc 0). Same command with an open stdin pipe hung (rc 124, no output): open #1723, reproduced on Linux; first run also hit the telemetry consent prompt, which is not the cause | #1723 (commented with Linux evidence) |
 | 2026-12-21 | PASS (aa1b0e6, debug build embedded-cpu 66s, BUILD_RC=0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`</dev/null`, `ls -la`, rc 0; isolated HOME). Open-stdin hang not exercised this run | — (#1723 open, no new evidence) |
+| 2026-12-22 | PASS (aa1b0e6, debug build embedded-cpu 56s, BUILD_RC=0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`ls -la`, rc 0, isolated HOME with telemetry.enabled=false in config). Fresh HOME hits the telemetry consent prompt (rc 101 with stdin closed); a piped `n` made it read the answer as the query (`What exactly should be deleted?`), a harness artifact. FLAKE-001 not triggered | [#1834](https://github.com/wildcard/caro/issues/1834) (new, static matcher `*.txt` for "count lines in all python files") |
 
 ---
 
@@ -137,7 +138,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 16 | `caro --output yaml` format correctness | cli | 2026-12-14 | PASS at aa1b0e6 (YAML parses with PyYAML; 21 keys, same key set as `--output json`; `dry_run: true`) | — |
 | 17 | `caro completion bash/zsh/fish` | shell-integration | 2026-12-11 | FAIL (reproduced on aa1b0e6: an unknown shell prints the bash script and exits 0; bash, zsh and fish PASS; no-arg exits 2) | [#1750](https://github.com/wildcard/caro/issues/1750) |
 | 18 | `caro test --backend static` eval harness | cli | 2026-12-12 | PASS (11/11 at aa1b0e6: website claim 4/4, natural variant 5/5, edge 2/2) | (earlier: 2026-11-12 run, #1764; the 2026-11-12 PASS came from prior session PR #1373, unmerged) |
-| 19 | Embedded model backend command quality | embedded | 2026-11-24 | FAIL (non-static prompts get the cpu.rs stub reply) | [#1523](https://github.com/wildcard/caro/issues/1523) (expected FAIL: same cpu.rs:63 bug as surface #10); [#1269](https://github.com/wildcard/caro/issues/1269) |
+| 19 | Embedded model backend command quality | embedded | 2026-12-22 | FAIL (2026-12-22 at aa1b0e6, embedded-cpu build, no model: non-static prompts "show the git branches merged into main last month" and "rename every jpg in this folder so the name starts with today's date" return the CPU-stub clarification "What exactly should be deleted?" with rc 0; prompts the static matcher covers are answered by it, not the backend) | [#1523](https://github.com/wildcard/caro/issues/1523) (expected FAIL: same cpu.rs:63 bug as surface #10); [#1269](https://github.com/wildcard/caro/issues/1269); [#1834](https://github.com/wildcard/caro/issues/1834) (static matcher Pattern 34 `*.txt`, filed this run) |
 | 20 | Ollama backend (requires ollama installed) | ollama | never | — | — |
 | 21 | CaroML: `caro run / generate / render / history` | cli | 2026-12-19 | FAIL (2026-12-19 at aa1b0e6: `caro new listdemo`, then `generate` writes the mock `echo "<first thing to do>"` steps, `run --dry-run` prints them, `history` and `render` rc 0; same as the 2026-11-21 result; no new defect) | [#1777](https://github.com/wildcard/caro/issues/1777), [#1778](https://github.com/wildcard/caro/issues/1778) |
 | 22 | CaroML: `caro experiment / adopt / why` | cli | 2026-12-20 | FAIL (2026-12-20 at aa1b0e6, same as 2026-11-22: `experiment` prints only the step-2 id `gen_…_linux_d_step2`; `adopt` with it promotes only step 2 and leaves steps 0-1 on the old variant with challenger inactive; `adopt` with the `caro history` id `gen_…_linux_d` fails with "not found in lock"; `why`, `history` and error paths work) | [#1779](https://github.com/wildcard/caro/issues/1779) (open, re-confirmed, no new comment) |
@@ -236,6 +237,7 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 | [#1804](https://github.com/wildcard/caro/issues/1804) | README shell-integration snippets use `caro init <shell>` (should be `caro shell-init <shell>`) | docs | 2026-12-02 | open |
 | [#1805](https://github.com/wildcard/caro/issues/1805) | `caro init` setup wizard unreachable — telemetry first-run write pre-empts `needs_setup()` | cli | 2026-12-02 | open |
 | [#1806](https://github.com/wildcard/caro/issues/1806) | `caro check` uses the task grammar on a Carofile, rejecting `USE`/`JOB` that `caro jobs` accepts | cli | 2026-12-03 | open |
+| [#1834](https://github.com/wildcard/caro/issues/1834) | Static matcher Pattern 34 (`static_matcher.rs:670`) hardcodes `*.txt` for "count lines in all <type> files" | cli | 2026-12-22 | open |
 
 ---
 
