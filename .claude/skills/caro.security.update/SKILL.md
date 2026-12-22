@@ -67,7 +67,7 @@ cd .worktrees/NNN-security-cve-<cve-id>
 
 # Fetch the specific CVE window from NVD + KEV + GHSA.
 # Use a 2-day window centered on disclosure for max recall.
-npx -w scripts tsx scripts/nimble-cve-sync.ts \
+scripts/node_modules/.bin/tsx scripts/nimble-cve-sync.ts \
   --since $(date -d '<disclosed> - 1 day' +%Y-%m-%d) \
   --max 5
 ```
@@ -115,7 +115,7 @@ nimble extract "https://nvd.nist.gov/vuln/detail/CVE-YYYY-NNNNN" \
 ### Phase 4 — Validate (30 sec)
 
 ```bash
-npx -w scripts tsx scripts/validate-cve-yaml.ts \
+scripts/node_modules/.bin/tsx scripts/validate-cve-yaml.ts \
   data/cve_rules/CVE-YYYY-NNNNN.yaml
 ```
 
