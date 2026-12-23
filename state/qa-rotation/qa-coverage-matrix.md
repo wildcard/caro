@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-22
+**Last updated**: 2026-12-23
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -111,6 +111,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-20 | PASS (aa1b0e6, debug build embedded-cpu 60s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`</dev/null`, `ls -la`, rc 0). Same command with an open stdin pipe hung (rc 124, no output): open #1723, reproduced on Linux; first run also hit the telemetry consent prompt, which is not the cause | #1723 (commented with Linux evidence) |
 | 2026-12-21 | PASS (aa1b0e6, debug build embedded-cpu 66s, BUILD_RC=0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`</dev/null`, `ls -la`, rc 0; isolated HOME). Open-stdin hang not exercised this run | — (#1723 open, no new evidence) |
 | 2026-12-22 | PASS (aa1b0e6, debug build embedded-cpu 56s, BUILD_RC=0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`ls -la`, rc 0, isolated HOME with telemetry.enabled=false in config). Fresh HOME hits the telemetry consent prompt (rc 101 with stdin closed); a piped `n` made it read the answer as the query (`What exactly should be deleted?`), a harness artifact. FLAKE-001 not triggered | [#1834](https://github.com/wildcard/caro/issues/1834) (new, static matcher `*.txt` for "count lines in all python files") |
+| 2026-12-23 | PASS | PASS (1.5.0) | PASS | PASS | PASS | Release build embedded-cpu rc 0; `--dry-run "list files in current directory"` gave `ls -la` (static matcher); isolated HOME, telemetry off; FLAKE-001 not triggered |
 
 ---
 
@@ -142,7 +143,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 20 | Ollama backend (requires ollama installed) | ollama | never | — | — |
 | 21 | CaroML: `caro run / generate / render / history` | cli | 2026-12-19 | FAIL (2026-12-19 at aa1b0e6: `caro new listdemo`, then `generate` writes the mock `echo "<first thing to do>"` steps, `run --dry-run` prints them, `history` and `render` rc 0; same as the 2026-11-21 result; no new defect) | [#1777](https://github.com/wildcard/caro/issues/1777), [#1778](https://github.com/wildcard/caro/issues/1778) |
 | 22 | CaroML: `caro experiment / adopt / why` | cli | 2026-12-20 | FAIL (2026-12-20 at aa1b0e6, same as 2026-11-22: `experiment` prints only the step-2 id `gen_…_linux_d_step2`; `adopt` with it promotes only step 2 and leaves steps 0-1 on the old variant with challenger inactive; `adopt` with the `caro history` id `gen_…_linux_d` fails with "not found in lock"; `why`, `history` and error paths work) | [#1779](https://github.com/wildcard/caro/issues/1779) (open, re-confirmed, no new comment) |
-| 23 | CaroML: `caro do` Carofile job runner | cli | 2026-11-24 | FAIL (plans and errors OK; external aliases skip safety validation) | [#1784](https://github.com/wildcard/caro/issues/1784) |
+| 23 | CaroML: `caro do` Carofile job runner | cli | 2026-12-23 | FAIL (job alias plan and dry-run OK, no marker run; unknown name: `--dry-run` exits 0 but real run exits 1 [#1836]; external aliases skip safety validation [#1784]) | [#1836](https://github.com/wildcard/caro/issues/1836); [#1784](https://github.com/wildcard/caro/issues/1784) |
 | 24 | `caro skill install` (bundled skill management) | cli | 2026-12-21 | FAIL (unchanged at aa1b0e6: run outside the repo root, `skill install` exits 1 "skill source not found at .claude/skills/caro-scaffold"; run from the repo root it installs and `skill uninstall` removes it, rc 0) | [#1782](https://github.com/wildcard/caro/issues/1782) (open, matched, no new comment) |
 | 25 | Website homepage caro.sh (curl + parse) | website | 2026-12-15 | PASS (200, schema softwareVersion 1.5.0 at aa1b0e6) | — |
 | 26 | Website docs pages (curl + parse) | docs | 2026-12-16 | PASS (/docs/, /evals/, /docs/safety/, /docs/configuration/ 200; all 8 `/docs/*` links on /docs/ return 200) | — |
@@ -238,6 +239,7 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 | [#1805](https://github.com/wildcard/caro/issues/1805) | `caro init` setup wizard unreachable — telemetry first-run write pre-empts `needs_setup()` | cli | 2026-12-02 | open |
 | [#1806](https://github.com/wildcard/caro/issues/1806) | `caro check` uses the task grammar on a Carofile, rejecting `USE`/`JOB` that `caro jobs` accepts | cli | 2026-12-03 | open |
 | [#1834](https://github.com/wildcard/caro/issues/1834) | Static matcher Pattern 34 (`static_matcher.rs:670`) hardcodes `*.txt` for "count lines in all <type> files" | cli | 2026-12-22 | open |
+| [#1836](https://github.com/wildcard/caro/issues/1836) | `caro do <unknown> --dry-run` exit code (job dispatch fallback) | cli | 2026-12-23 | open |
 
 ---
 
