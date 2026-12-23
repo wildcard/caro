@@ -31,9 +31,14 @@ permissions:
 
 jobs:
   mutation-test:
-    name: cargo-mutants on src/safety/
+    name: cargo-mutants on src/safety/ (shard ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        # ~340 mutants at ~40 s each is about 3.5 h on one runner.
+        shard: [0, 1, 2, 3]
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -56,56 +61,67 @@ jobs:
         run: cargo install cargo-mutants --locked
 
       - name: Run mutation tests on src/safety/
+        env:
+          MUTANT_TIMEOUT: ${{ github.event.inputs.timeout || '300' }}
+          SHARD: ${{ matrix.shard }}/4
         run: |
+          # Only the deterministic tests that pin src/safety/. The full suite
+          # includes LLM-dependent tests (see llm-tests.yml) that fail without
+          # a model, and cargo-mutants tests nothing when its baseline fails.
+          # --cargo-arg (not `-- args`) also limits the build phase.
+          # --in-place keeps .git, so build.rs does not force a second rebuild.
+          status=0
           cargo mutants \
+            --in-place \
             --no-shuffle \
-            --timeout "${{ github.event.inputs.timeout || '300' }}" \
+            --shard "$SHARD" \
+            --sharding round-robin \
+            --timeout "$MUTANT_TIMEOUT" \
             --file 'src/safety/**/*.rs' \
-            --output mutants.out \
-            || true  # don't fail the job on survivors — we want the report
+            --cargo-arg=--lib \
+            --cargo-arg=--test=safety_validator_contract \
+            --cargo-arg=--test=safety_segment_evasion_contract \
+            --cargo-arg=--test=safety_text_contract \
+            --cargo-arg=--test=cve_enforcement \
+            --cargo-arg=--test=custom_patterns_toml \
+            --cargo-arg=--test=property_tests \
+            --cargo-arg=--test=e2e_guard \
+            || status=$?
+          # 2 = mutants survived, 3 = mutants timed out: report, don't fail.
+          # Anything else (4 = baseline failed) means nothing was measured.
+          case "$status" in
+            0|2|3) ;;
+            *) exit "$status" ;;
+          esac
 
       - name: Summarize results
-        id: summary
         run: |
-          if [ -f mutants.out/outcomes.json ]; then
-            CAUGHT=$(jq '[.outcomes[] | select(.summary == "CAUGHT")] | length' mutants.out/outcomes.json)
-            MISSED=$(jq '[.outcomes[] | select(.summary == "MISSED")] | length' mutants.out/outcomes.json)
-            TIMEOUT=$(jq '[.outcomes[] | select(.summary == "TIMEOUT")] | length' mutants.out/outcomes.json)
-            UNVIABLE=$(jq '[.outcomes[] | select(.summary == "UNVIABLE")] | length' mutants.out/outcomes.json)
-            TOTAL=$((CAUGHT + MISSED + TIMEOUT + UNVIABLE))
-            echo "caught=$CAUGHT" >> "$GITHUB_OUTPUT"
-            echo "missed=$MISSED" >> "$GITHUB_OUTPUT"
-            echo "timeout=$TIMEOUT" >> "$GITHUB_OUTPUT"
-            echo "unviable=$UNVIABLE" >> "$GITHUB_OUTPUT"
-            echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
-            {
-              echo "## Safety Mutation Testing Results"
+          {
+            echo "## Safety Mutation Testing Results (shard ${{ matrix.shard }}/4)"
+            echo ""
+            jq -r '
+              "| Outcome | Count |",
+              "|---------|-------|",
+              "| Caught (test killed mutant) | \(.caught) |",
+              "| Missed (mutant survived — gap in tests) | \(.missed) |",
+              "| Timeout | \(.timeout) |",
+              "| Unviable | \(.unviable) |",
+              "| **Total** | **\(.total_mutants)** |"
+            ' mutants.out/outcomes.json
+            if [ -s mutants.out/missed.txt ]; then
               echo ""
-              echo "| Outcome | Count |"
-              echo "|---------|-------|"
-              echo "| Caught (test killed mutant) | $CAUGHT |"
-              echo "| Missed (mutant survived — gap in tests) | $MISSED |"
-              echo "| Timeout | $TIMEOUT |"
-              echo "| Unviable | $UNVIABLE |"
-              echo "| **Total** | **$TOTAL** |"
+              echo "### Surviving mutants (action required)"
               echo ""
-              if [ "$MISSED" -gt 0 ]; then
-                echo "### Surviving mutants (action required)"
-                echo ""
-                echo '```'
-                jq -r '.outcomes[] | select(.summary == "MISSED") | "\(.scenario.mutant.file):\(.scenario.mutant.line) — \(.scenario.mutant.description)"' mutants.out/outcomes.json | head -50
-                echo '```'
-              fi
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "No outcomes.json produced — likely cargo-mutants failure" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+              echo '```'
+              head -50 mutants.out/missed.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload mutants.out artifact
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: mutants-out-${{ github.run_id }}
+          name: mutants-out-${{ github.run_id }}-${{ matrix.shard }}
           path: mutants.out/
           retention-days: 30
