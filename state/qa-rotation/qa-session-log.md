@@ -4,6 +4,24 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-23 — Scheduled run (Slot A PASS + Slot B none + Slot C #23 FAIL, new #1836)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-23 14:07 UTC.
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-50vjbz`; `cargo`, `gh`, `git`, `python3`, `jq` present; `bin/routine-status show` and `state get` work; `gh api repos/wildcard/caro` succeeded.
+**State source**: all four `qa-*` files restored with `bin/routine-status state get qa-rotation <bare-name>` (exit 0 each) before other work.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `origin/main` and HEAD are both `aa1b0e6`.
+**Slot A (PASS)**: `cargo build --release --features embedded-cpu` (rc 0, 2m 44s). `--version` rc 0. `--help` rc 0 (118 lines). `doctor` rc 0. `--dry-run "list files in current directory"` rc 0, generated `ls -la` via the static matcher. Isolated HOME with telemetry disabled. FLAKE-001 not triggered.
+**Slot B (none)**: `search/issues repo:wildcard/caro is:pr is:merged merged:>=2026-12-22` returned total_count 0. `origin/main` last commit still 2026-11-02.
+**Slot C #23 (FAIL, new)**: in a scratch directory, a valid Carofile (`TASK` header, `USE "touch <path>" AS mark`, `JOB marker` / `RUN mark`) gave `caro do marker --dry-run` rc 0 with the alias plan. The marker file was not created. For unknown name `no-such-job-xyz`: `caro do --dry-run` rc 0 printed the plan `caro run no-such-job-xyz`; `caro run --dry-run` rc 1 (`could not find task`); real `caro do` rc 1 (same error). No job was run for real. Filed [#1836](https://github.com/wildcard/caro/issues/1836) (P2). [#1784](https://github.com/wildcard/caro/issues/1784) (open, alias safety validation) was already filed and was not commented on or expanded.
+**Findings**: 1 new (P0 0, P1 0, P2 1): #1836.
+**Validator**: my first `gh api -f body=@file` call sent the literal `@path` as the body. The validator then reported missing exact command and steps, which was correct for that body. I edited my own body with `-F body=@file`. The validator then posted "Bug Report Validated" and removed `awaiting-response`. No validator mismatch to record.
+**Flakes**: none new. FLAKE-001 did not occur.
+**Gaps**: #20 (Ollama) untestable, `ollama` absent. No model inference (no download). `gh issue create` is refused (GraphQL), so filing used `gh api -X POST repos/wildcard/caro/issues`. `gh auth status` was not rechecked.
+**Repo state**: the four `qa-*.md` files are updated in the working tree and stored on the status branch with `state put`. Not committed.
+**Next Slot C candidate**: #27 (`install.sh`, last tested 2026-11-25), the oldest testable row after #23.
+
+---
+
 ## 2026-12-22 — Scheduled run (Slot A + Slot B none + Slot C #19 FAIL, new #1834)
 
 **Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-22 14:07 UTC.
