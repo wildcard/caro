@@ -195,7 +195,7 @@ ${sections['development'].map(d => `- [${d.title}](${SITE_URL}${d.path}/) - ${d.
 - **Version**: ${version}
 - **License**: AGPL-3.0
 - **Language**: Rust
-- **Minimum Rust Version**: 1.75+
+- **Minimum Rust Version**: 1.89+
 
 ## Optional
 

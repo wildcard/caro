@@ -2253,7 +2253,7 @@ caro can be installed via Cargo (Rust's package manager), from source, or using 
 
 ## Requirements
 
-- **Rust 1.75+** (for building from source)
+- **Rust 1.89+** (for building from source)
 - **CMake** (for MLX backend on macOS)
 - **4GB RAM** minimum, 8GB recommended
 - **2GB disk space** for model cache
@@ -2841,7 +2841,7 @@ This guide covers setup for caro on macOS, with special attention to Apple Silic
 
 ### Required
 - **macOS**: 10.15 (Catalina) or later
-- **Rust**: 1.75 or later
+- **Rust**: 1.89 or later
 - **Homebrew**: Package manager for macOS
 
 ### Optional (for GPU acceleration)
@@ -3416,7 +3416,7 @@ This guide covers setup for caro on macOS, with special attention to Apple Silic
 
 ### Required
 - **macOS**: 10.15 (Catalina) or later
-- **Rust**: 1.75 or later
+- **Rust**: 1.89 or later
 - **Homebrew**: Package manager for macOS
 
 ### Optional (for GPU acceleration)

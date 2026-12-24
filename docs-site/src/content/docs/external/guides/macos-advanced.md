@@ -9,7 +9,7 @@ This guide covers setup for caro on macOS, with special attention to Apple Silic
 
 ### Required
 - **macOS**: 10.15 (Catalina) or later
-- **Rust**: 1.75 or later
+- **Rust**: 1.89 or later
 - **Homebrew**: Package manager for macOS
 
 ### Optional (for GPU acceleration)

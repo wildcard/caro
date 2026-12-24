@@ -125,7 +125,7 @@ You are implementing beads task $NEXT (GitHub #${GH_ISSUE#gh-}) for caro v1.2.0.
 **Acceptance criteria**: see the task description and the v1.2.0 tech spec at specs/v1.2-delivering-on-the-promise/tech-spec.md.
 
 **Conventions** (from /Users/kobik-private/workspace/caro/CLAUDE.md):
-- Rust edition 2021, MSRV 1.85
+- Rust edition 2021, MSRV 1.89
 - Use `thiserror` for error types, `anyhow::Result` for application errors
 - TDD: write failing test FIRST, then make it pass
 - All commit messages conventional: `<type>(<scope>): <subject>` + Co-Authored-By

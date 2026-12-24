@@ -72,14 +72,13 @@ ignore = [
     # Fixed only in rustls >= 0.23.46; the 0.23 path is patched in Cargo.lock
     # (#1669). These entries cover the LEGACY rustls 0.21.12 path, which has no
     # fixed 0.21 release and exists only behind optional, non-default features:
-    #   - `knowledge`: lancedb 0.23 -> lance -> aws-sdk-dynamodb (default
-    #     feature "rustls") -> aws-smithy-http-client "legacy-rustls-ring"
-    #     -> hyper-rustls 0.24 / tokio-rustls 0.24 -> rustls 0.21.12
     #   - `chromadb`: chromadb 2.3.0 (latest) -> minreq "https-rustls" -> rustls 0.21.12
+    #   (`knowledge` stopped using it on 2026-12-24, when Caro turned off
+    #   lancedb's cloud storage features.)
     # The default build (`cargo install caro`) does not link rustls 0.21.
     # Caveat: the IDs also match rustls 0.23.45; keep Cargo.lock on >= 0.23.46.
-    # Revert: when lancedb/lance and chromadb drop rustls 0.21 (lancedb 0.40+
-    # needs an arrow bump), or when the knowledge/chromadb features are removed.
+    # Revert: when chromadb drops rustls 0.21, or when the chromadb feature is
+    # removed.
     # Review by: 2026-12-31.
     # Tracked: https://github.com/wildcard/caro/issues/1668
     "RUSTSEC-2026-0346",
@@ -90,16 +89,15 @@ ignore = [
     #                    distrusted intermediates.
     # Fixed in webpki-roots >= 1.0.10 and rustls-webpki >= 0.103.16; those paths
     # are patched in Cargo.lock (#1700). These entries cover only the same LEGACY
-    # rustls 0.21 path as RUSTSEC-2026-0346/0349 above, behind optional features:
+    # rustls 0.21 path as RUSTSEC-2026-0346/0349 above, behind an optional feature:
     #   - `chromadb`: chromadb 2.3.0 -> minreq -> webpki-roots 0.25.4 and
     #     rustls-webpki 0.101.7
-    #   - `knowledge`: lancedb 0.23 -> ... -> rustls 0.21.12 -> rustls-webpki 0.101.7
     # The default build (`cargo install caro`) does not link either version.
     # Caveat: RUSTSEC-2026-0382 also matches rustls-webpki 0.103.x below 0.103.16
     # and RUSTSEC-2026-0381 matches webpki-roots 1.0.x below 1.0.10; keep
     # Cargo.lock on the fixed versions.
-    # Revert: when chromadb and lancedb drop rustls 0.21 (same condition as above),
-    # or when the knowledge/chromadb features are removed.
+    # Revert: when chromadb drops rustls 0.21 (same condition as above), or when
+    # the chromadb feature is removed.
     # Review by: 2026-12-31.
     # Tracked: https://github.com/wildcard/caro/issues/1699
     "RUSTSEC-2026-0381",
@@ -127,19 +125,6 @@ ignore = [
     "RUSTSEC-2026-0410",
 
     # -------------------------------------------------------------------------
-    # TRANSITIVE — time crate (MSRV-pinned)
-    # -------------------------------------------------------------------------
-
-    # RUSTSEC-2026-0009: time <0.3.47 vulnerability.
-    # Fix requires time >=0.3.47, but time 0.3.47 depends on time-core 0.1.8.
-    # time-core 0.1.8 requires Rust edition 2024, incompatible with MSRV 1.83.
-    # We pin time-core=0.1.7 to maintain MSRV; time security fix deferred
-    # until time-core publishes an edition-2021-compatible 0.1.8 or MSRV is
-    # raised.
-    # Revert: When time-core ships an MSRV-compatible 0.1.8+, or MSRV is raised.
-    "RUSTSEC-2026-0009",
-
-    # -------------------------------------------------------------------------
     # TRANSITIVE — LanceDB / fastembed / knowledge optional feature
     # -------------------------------------------------------------------------
 
@@ -164,33 +149,24 @@ ignore = [
     # Tracked: https://github.com/wildcard/caro/issues/1050
     "RUSTSEC-2026-0002",
 
-    # RUSTSEC-2026-0367: zip — SUID/SGID bits preserved during extraction.
-    # RUSTSEC-2026-0368: zip — `ZipArchive::extract` creates symlinks that point
-    #                    outside the destination directory.
-    # RUSTSEC-2026-0369: zip — `extract()` applies Unix permissions through symlinks.
-    # Fixed only in zip >= 9.0.0. zip 7.2.0 comes in only via candle-core 0.10.2
-    # (default `embedded-cpu`); even candle-core 0.11.0 requires zip ^8.6.
-    # All three advisories are in the extract APIs. candle-core only reads
-    # archives in memory (`ZipArchive::new` + `by_name` in src/pickle.rs and
-    # src/npy.rs, plus `ZipWriter` for .npz output) and never calls `extract`;
-    # caro's own code does not use the zip crate.
-    # Revert: when a candle release requires zip >= 9 and caro bumps to it.
-    # Review by: 2026-12-31.
-    # Tracked: https://github.com/wildcard/caro/issues/1681
-    "RUSTSEC-2026-0367",
-    "RUSTSEC-2026-0368",
-    "RUSTSEC-2026-0369",
+    # RUSTSEC-2026-0435: thrift 0.17.0 — unbounded allocation in the binary
+    #                    protocol's `read_bytes` (DoS). Fixed in >= 0.23.0.
+    # Approved by maintainer 2026-12-24, as the one new exception that lets the
+    # Security Audit pass: docs/decisions/2026-12-24-governance-check-paused.md
+    # Only behind an optional, non-default feature:
+    #   - `knowledge` (and `chromadb`, which enables it): lancedb 0.23 ->
+    #     datafusion 50 -> parquet 56 -> thrift 0.17
+    # The default build and the release feature sets do not link thrift.
+    # Check: `cargo tree -i thrift` (default features) must print no match.
+    # `cargo update` cannot reach the fix. It needs a newer lancedb, and
+    # lancedb 0.42 (latest on 2026-12-24) declares Rust 1.95 against caro's 1.89.
+    # Review by: 2027-01-31. Revert: when lancedb is upgraded past thrift 0.17,
+    # or when the knowledge feature is removed.
+    "RUSTSEC-2026-0435",
 
     # -------------------------------------------------------------------------
-    # TRANSITIVE — wiremock dev-dependency only (not in release binaries)
+    # TRANSITIVE — rand (wiremock dev chain, fastembed/lancedb, crypto paths)
     # -------------------------------------------------------------------------
-
-    # RUSTSEC-2024-0384: instant 0.1.13 is unmaintained.
-    # Dev-dep only: wiremock -> http-types -> futures-lite -> fastrand.
-    # Not present in release binaries.
-    # Revert: When wiremock updates and drops instant transitively.
-    # Tracked: https://github.com/wildcard/caro/issues/1050
-    "RUSTSEC-2024-0384",
 
     # RUSTSEC-2026-0097: rand (all versions) unsound with custom global logger.
     # Requires a custom Rust global logger that itself calls rand during
@@ -201,17 +177,7 @@ ignore = [
     "RUSTSEC-2026-0097",
 
     # -------------------------------------------------------------------------
-    # ALREADY IN deny.toml — mirrored here for cargo audit compatibility
-    # -------------------------------------------------------------------------
-
-    # RUSTSEC-2023-0071: rsa Marvin Attack — no fix available from RustCrypto.
-    # Via reqsign -> opendal -> lance-io (LanceDB knowledge feature).
-    # Risk accepted as upstream dependency with no available fix.
-    # Also in deny.toml [advisories] ignore list.
-    "RUSTSEC-2023-0071",
-
-    # -------------------------------------------------------------------------
-    # TRANSITIVE — h2 0.3 via optional knowledge / chromadb features only
+    # TRANSITIVE — h2 0.3 via the optional chromadb feature only
     # -------------------------------------------------------------------------
 
     # RUSTSEC-2026-0258: h2 unbounded empty DATA frames (DoS). Fixed only in
@@ -219,30 +185,11 @@ ignore = [
     # Approved by maintainer 2026-10-01 (BW-001, #1488).
     # The default and remote-backends builds no longer contain h2 0.3 since
     # the reqwest 0.12 upgrade (#1488), and h2 0.4 is at 0.4.19 (patched).
-    # h2 0.3.27 remains in Cargo.lock ONLY via optional features:
+    # h2 0.3.27 remains in Cargo.lock ONLY via an optional feature:
     #   - `chromadb`: chromadb 2.3.0 (latest) -> reqwest 0.11 -> hyper 0.14
-    #   - `knowledge`: lancedb 0.23 -> lance-io -> aws-config ->
-    #     aws-smithy-http-client 1.1 (pinned by lance-io)
     # Check: `cargo tree -i h2@0.3.27` (default features) must print no match.
-    # Review by 2026-12-31. Revert: when lancedb is upgraded (0.39+) and the
-    # chromadb crate is replaced or drops reqwest 0.11.
+    # Review by 2026-12-31. Revert: when the chromadb crate is
+    # replaced or drops reqwest 0.11.
     # Tracked: https://github.com/wildcard/caro/issues/1472 (BW-001)
     "RUSTSEC-2026-0258",
-
-    # -------------------------------------------------------------------------
-    # TRANSITIVE — quick-xml via LanceDB stack (fix is semver-major upstream)
-    # -------------------------------------------------------------------------
-
-    # RUSTSEC-2026-0194 / RUSTSEC-2026-0195: quick-xml 0.37.5 / 0.38.4 —
-    # quadratic duplicate-attribute check and unbounded namespace-declaration
-    # allocation (both DoS-class). Fix requires quick-xml >= 0.41.0, which is
-    # SemVer-incompatible with both pinned lines. Transitive via the LanceDB
-    # knowledge stack only (0.37.5: lance-io -> opendal -> reqsign; 0.38.4:
-    # datafusion -> object_store). These paths parse object-store/S3 API XML
-    # responses, not untrusted user input; worst case is a DoS of the optional
-    # knowledge feature, not the core CLI.
-    # Revert: when lancedb/opendal/object_store release against quick-xml 0.41+.
-    # Tracked: https://github.com/wildcard/caro/issues/1050
-    "RUSTSEC-2026-0194",
-    "RUSTSEC-2026-0195",
 ]

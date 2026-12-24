@@ -52,7 +52,7 @@ Caro is an open-source Rust CLI tool that transforms natural language into safe,
 - **Version**: 1.1.3
 - **License**: AGPL-3.0
 - **Language**: Rust
-- **Minimum Rust Version**: 1.75+
+- **Minimum Rust Version**: 1.89+
 
 ## Optional
 

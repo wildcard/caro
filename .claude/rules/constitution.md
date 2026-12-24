@@ -64,8 +64,8 @@ yield to anything in Tier 1 or Tier 2.
    before merging brand-touching PRs.
 13. **[harness-changes.md](./harness-changes.md)** — Editing the harness itself
    (`CLAUDE.md`, `.claude/`): search before adding, least privilege, no
-   unwired promises, retire with evidence. Path-scoped: loads only when harness
-   files are touched.
+   unwired promises, retire with evidence, say when each check is needed.
+   Path-scoped: loads only when harness files are touched.
 
 ---
 

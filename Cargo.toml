@@ -2,7 +2,7 @@
 name = "caro"
 version = "1.5.0"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.89"
 # Two [[bin]] targets: plain `cargo run` (README, tests' fallback) must pick caro (#1222, #1164).
 default-run = "caro"
 description = "Convert natural language to shell commands using local LLMs"
@@ -76,8 +76,6 @@ base64 = "0.21"
 which = "8.0"
 os_info = "3.14"
 sysinfo = "0.33"
-home = "=0.5.9"  # Pin: 0.5.11+ needs edition2024, 0.5.12 needs rustc 1.88 > MSRV 1.85
-time-core = "=0.1.7"  # Pin to avoid MSRV incompatibility in 0.1.8+
 
 # Model integration (Hugging Face Hub)
 hf-hub = { version = "0.5", default-features = false, features = ["tokio", "rustls-tls"] }
@@ -103,7 +101,7 @@ sha2 = "0.10"
 
 # Telemetry
 uuid = { version = "1", features = ["v4", "serde"] }
-rusqlite = { version = "0.39", features = ["bundled"] }
+rusqlite = { version = "0.41", features = ["bundled"] }  # 0.41+ bundles a SQLite with the RUSTSEC-2026-0459 fix (needs rustc 1.89)
 machine-uid = "0.5"
 
 # File locking for atomic operations
@@ -114,7 +112,7 @@ async-trait = "0.1"
 futures = "0.3"
 
 # Knowledge index (local vector database)
-lancedb = { version = "0.23", optional = true }
+lancedb = { version = "0.23", optional = true, default-features = false }  # local index only: skips the S3/GCS/Azure/DynamoDB clients caro never uses
 fastembed = { version = "5", optional = true }
 arrow-array = { version = "56.2", optional = true }  # must match arrow-schema + lancedb's arrow 56
 arrow-schema = { version = "56.2", optional = true }
@@ -123,12 +121,6 @@ chromadb = { version = "2.3", optional = true }
 # Optional MLX support for Apple Silicon (behind feature flag)
 cxx = { version = "1.0", optional = true }
 rustyline = "14"
-
-# Microsoft Agent Governance Toolkit (AGT) — Rust SDK.
-# Gated behind the `governance` feature so default builds stay lean.
-# Pure-Rust transitive deps (cedar-policy, regorus, ed25519-dalek, sha2).
-# License: MIT — compatible absorption into caro's AGPL-3.0.
-agentmesh = { version = "3.6", optional = true }
 
 # Process-group signalling for CommandExecutor timeouts (already a
 # transitive dependency; declared directly for `libc::kill`).
@@ -147,8 +139,8 @@ llama_cpp = { version = "0.3", features = ["metal"], optional = true }
 # build, breaking `From<SafeTensorError>` for `candle_core::Error`.
 # Surfaced as a side-effect of unblocking the bincode 3.0 tombstone — see
 # GH #1150.
-candle-core = { version = "0.10", optional = true }
-candle-transformers = { version = "0.10", optional = true }
+candle-core = { version = "0.11.1", optional = true }
+candle-transformers = { version = "0.11.1", optional = true }
 tokenizers = { version = "0.22", default-features = false, features = ["http", "rustls-tls", "onig"] }
 
 [build-dependencies]
@@ -169,11 +161,11 @@ regex = "1.12"
 tempfile = "3.27"
 serial_test = "3"
 proptest = "1"
-criterion = { version = "=0.7.0", features = ["html_reports"] }  # Pin: 0.8+ requires rustc 1.86, above MSRV 1.85 (0.7.0 = rustc 1.80)
+criterion = { version = "=0.7.0", features = ["html_reports"] }  # Pinned for the old MSRV; 0.8 (rustc 1.86) is possible since MSRV 1.89, as its own bump
 futures = "0.3"
 serde_yaml = "0.9"
 env_logger = "0.11"
-wiremock = "=0.6.4"  # 0.6.5 uses let-chains (rustc 1.88+); keep MSRV 1.85
+wiremock = "=0.6.4"  # Pinned for the old MSRV; 0.6.5 (rustc 1.88) is possible since MSRV 1.89, as its own bump
 
 [[bench]]
 name = "cache"
@@ -214,11 +206,6 @@ candidate-ranking = []
 # Compile CVE rules from data/cve_rules/*.yaml into the binary at build time.
 # Disable for minimal-binary targets where CVE coverage is not needed.
 cve-rules = []
-# Microsoft Agent Governance Toolkit integration. Phase 0 — build-spike only.
-# When enabled, links the `agentmesh` crate so we can verify MSRV / transitive
-# deps resolve against caro's workspace. Not yet wired into the safety or agent
-# loops; that arrives in Phase 1+. Not in `default` until Phase 0 ships green.
-governance = ["dep:agentmesh"]
 
 [profile.release]
 # Optimize for binary size (<50MB target)

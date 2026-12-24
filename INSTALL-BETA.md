@@ -112,7 +112,7 @@ cargo install --path .
 ```
 
 **Build Requirements**:
-- Rust 1.83+ (install via rustup.rs)
+- Rust 1.89+ (install via rustup.rs)
 - No other dependencies for basic build
 - Optional: cmake (for MLX backend on Apple Silicon)
 
@@ -232,7 +232,7 @@ uname -m  # Should be: x86_64, aarch64, or arm64
 rustup update
 
 # Check Rust version
-rustc --version  # Should be 1.83 or newer
+rustc --version  # Should be 1.89 or newer
 
 # Clean and rebuild
 cargo clean

@@ -11,16 +11,17 @@ Agent tool allowlists are left to the Rust contract test that #1534 adds
 Rationale: docs/adr/ADR-019-autoharness-harness-hygiene.md
 
 Levels:
-  error   fails the run: a broken registry entry, or drift in a file that is
-          loaded into every session (CLAUDE.md, and .claude/rules/ files
-          without `paths:` frontmatter).
+  error   fails the run: a broken registry entry, a workflow that
+          .claude/automation/RELEVANCE.md does not list, or drift in a file
+          that is loaded into every session (CLAUDE.md, and .claude/rules/
+          files without `paths:` frontmatter).
   warn    legacy drift in on-demand files (skills, agents, commands, and rules
           scoped with `paths:`, which load only for matching files). The count
           must equal the budget in scripts/harness-budget.json (or
           --max-warnings), a ratchet: the PR that fixes a warning lowers the
           budget, so the slack can never be spent again.
-  notice  informational (overdue deprecations, context budget, near-twin skill
-          descriptions); never fails, so the calendar alone can never turn CI
+  notice  informational (overdue deprecations and relevance dates, context
+          budget, near-twin skill descriptions); never fails, so the calendar alone can never turn CI
           red.
 
 Stdlib only. Usage: python3 scripts/check-harness.py [--max-warnings N]
@@ -43,6 +44,9 @@ SKILL_DESC_MIN = 20
 # requests (threshold from #1196's bin/verify-skills, which found two pairs).
 COLLISION_TRIGRAMS = 5
 BUDGET_FILE = Path("scripts") / "harness-budget.json"
+# One row per check or automation: | what | gives | needed when | look again (date) |
+RELEVANCE_FILE = Path(".claude") / "automation" / "RELEVANCE.md"
+RELEVANCE_HEADER = ["What", "What it gives", "Needed when", "Look again"]
 # Directories under .claude/skills/ that are support material for a command,
 # not standalone skills. Claude Code ignores a skill dir without SKILL.md.
 SUPPORT_DIRS = {
@@ -302,6 +306,60 @@ def check_deprecations(root, today):
     return out
 
 
+def check_relevance(root, today):
+    """Every workflow says when it is needed and when to look at it again. A
+    passed date is a notice: it asks for a look, it must not block a PR."""
+    register = root / RELEVANCE_FILE
+    workflows = sorted(f for ext in ("yml", "yaml")
+                       for f in (root / ".github" / "workflows").glob(f"*.{ext}"))
+    if not register.is_file():
+        return [Finding("error", "relevance", RELEVANCE_FILE.as_posix(), None,
+                        "is missing, so no workflow says when it is needed")] if workflows else []
+    out, listed = [], set()
+
+    def add(level, line, message):
+        out.append(Finding(level, "relevance", RELEVANCE_FILE.as_posix(), line, message))
+
+    fence = None
+    for n, line in enumerate(read(register).splitlines(), 1):
+        m = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        if m and (fence is None or m.group(1).startswith(fence) and not m.group(2).strip()):
+            fence = m.group(1) if fence is None else None
+            continue
+        if fence or not line.startswith("|"):
+            continue
+        # An escaped pipe (\|) is text inside a cell, not a cell border.
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
+        if cells[-1] == "":
+            cells.pop()
+        if cells == RELEVANCE_HEADER or all(re.fullmatch(r":?-+:?", c) for c in cells):
+            continue
+        listed.update(re.findall(r"`([^`/]+\.ya?ml)`", cells[0]))
+        if len(cells) != len(RELEVANCE_HEADER) or not all(cells):
+            add("error", n, f"{cells[0]}: a row needs four filled cells: "
+                            + ", ".join(RELEVANCE_HEADER))
+            continue
+        try:
+            # fromisoformat alone also takes 20270131 and 2027-W04-7.
+            due = date.fromisoformat(cells[3]) \
+                if re.fullmatch(r"\d{4}-\d{2}-\d{2}", cells[3]) else None
+        except ValueError:
+            due = None
+        if due is None:
+            add("error", n, f"{cells[0]}: 'Look again' must be a date (YYYY-MM-DD)")
+            continue
+        if due < today:
+            add("notice", n, f"{cells[0]}: look again was due {due}. Needed when: {cells[2]}")
+    for f in workflows:
+        if f.name not in listed:
+            out.append(Finding("error", "relevance", rel(root, f), None,
+                               f"has no row in {RELEVANCE_FILE.as_posix()}: say when it is needed"))
+    # A notice: the PR that deletes a workflow may be older than its row.
+    for name in sorted(listed - {f.name for f in workflows}):
+        add("notice", None, f"lists {name}, which is not in .github/workflows/")
+    return out
+
+
 def trigrams(text):
     words = re.findall(r"[a-z0-9]+", text.lower())
     return {tuple(words[i:i + 3]) for i in range(len(words) - 2)}
@@ -354,7 +412,8 @@ def run_checks(root, today):
             + check_hooks(root)
             + check_references(root, always_loaded(root), "error")
             + check_references(root, on_demand(root), "warn")
-            + check_deprecations(root, today) + check_collisions(root) + context_budget(root))
+            + check_deprecations(root, today) + check_relevance(root, today)
+            + check_collisions(root) + context_budget(root))
 
 
 def emit(f, github):
