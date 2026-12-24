@@ -76,6 +76,28 @@ async fn download_model(&self, model_id: &str) -> Result<PathBuf, CacheError> {
 
 ## 🟡 Medium Priority
 
+### Governance Check Paused (bring it back)
+**Issue**: N/A (needs creation)
+**Status**: Paused 2026-12-24, wanted
+**Complexity**: Low to restore, once the library allows it
+**Impact**: Medium - Caro has no agent-governance integration while it is out
+
+**Description**:
+The `governance` feature linked Microsoft's `agentmesh` crate as a first step
+toward agent governance. Every `agentmesh` release pins an exact `serde_json`
+with known flaws, which kept the Security Audit red for the whole project. We
+took the feature out to unblock development. We still want it.
+
+**Comes back when** (whichever is first):
+- `agentmesh` allows dependencies that `cargo audit` accepts, or
+- work starts on a feature that needs agent governance.
+
+**Next look**: 2027-01-31
+
+**Reason, checks and restore steps**: [decision record](../decisions/2026-12-24-governance-check-paused.md)
+
+---
+
 ### Holiday Debug Panel - Date Selection Not Working
 **Issue**: N/A (needs creation)
 **Status**: Parked

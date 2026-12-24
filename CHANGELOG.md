@@ -105,6 +105,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tiers, and marked provisional in `docs/ml/risk-gold-subset.md` pending human
   review. Counts: safe 50, moderate 22, high 34, critical 15, 2 uncertain.
 
+### Changed
+
+- **Minimum Rust version 1.85 → 1.89**, needed by `rusqlite` 0.41, which
+  carries the fixed SQLite.
+- The optional `knowledge` feature no longer builds `lancedb`'s S3, Google
+  Cloud, Azure and DynamoDB clients. Caro only ever opens a local index.
+
+### Paused
+
+- **The `governance` feature** (a build test of the `agentmesh` crate) is out
+  for now. Every `agentmesh` release pins an exact `serde_json` with known
+  flaws, for every Caro build. We want it back: see
+  [the decision](docs/decisions/2026-12-24-governance-check-paused.md) for when
+  and how it returns.
+
+### Security
+
+- `cargo audit` passes again: 17 of its 18 findings are gone and one is
+  accepted. Notable updates: `serde_json` 1.0.157, `rusqlite` 0.41, `openssl`
+  0.10.82, `url` 2.5.9 and `candle` 0.11.1 (which brings `zip` 9). The one new
+  exception is `thrift` (RUSTSEC-2026-0435), only in the optional `knowledge`
+  feature, for review by 2027-01-31. Seven old exceptions are gone.
+
+### Internal
+
+- Harness Lint checks that every GitHub workflow has a row in
+  `.claude/automation/RELEVANCE.md`: when it is needed and when to look again.
+
 ## [1.5.0] - 2026-10-13
 
 > **Release-reset note**: An earlier `chore(release): v1.5.0`
