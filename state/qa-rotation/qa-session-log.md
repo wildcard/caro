@@ -4,6 +4,23 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-24 — Scheduled run (Slot A PASS + Slot B none + Slot C #27 FAIL, new #1840)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-24 14:07 UTC.
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-aathb9`; `cargo 1.97.0`, `rustc 1.97.0`, `gh`, `python3` present; `bin/routine-status show` and `state get` work; `gh api repos/wildcard/caro` succeeded. `gh auth status` reports `GH_TOKEN` invalid, but REST calls succeed (known quirk). Shellcheck absent (session hook note; not needed for QA).
+**State source**: all four `qa-*` files restored with `bin/routine-status state get qa-rotation <bare-name>` (exit 0 each) before other work.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `origin/main` and HEAD are both `aa1b0e6`.
+**Slot A (PASS)**: `cargo build --no-default-features --features embedded-cpu` (debug, rc 0, 49 s). `--version` rc 0. `--help` rc 0 (118 lines). `doctor` rc 0. `--dry-run "list files in current directory"` rc 0, generated `ls -la`, isolated HOME. FLAKE-001 not triggered.
+**Slot B (none)**: `search/issues repo:wildcard/caro is:pr is:merged merged:>=2026-12-22` returned total_count 0. `origin/main` last commit still 2026-11-02.
+**Slot C #27 (FAIL, new)**: `install.sh` run non-interactively with `CARO_INTERACTIVE=false`, `CARO_INSTALL_DIR` set to an isolated `.local/bin`, `CARO_SAFETY_LEVEL=strict`, `cargo` on PATH. Exit 0; "Successfully installed via cargo"; "Installation Complete". The install directory stayed empty. `caro` landed in `$CARGO_HOME/bin` (crates.io 1.5.0). The PATH line the installer wrote did not resolve `caro`. The release-binary step is never reached when cargo is present. Filed [#1840](https://github.com/wildcard/caro/issues/1840) (P2). Related open issues #1786, #1787, #1788 cover docs, completion line and safety-level env; not repeated. Validator: "Bug Report Validated" posted, `awaiting-response` not added; no validator mismatch. The repo's labeler added `safety` and `backend` labels; noted for triage, not removed.
+**Findings**: 1 new (P0 0, P1 0, P2 1): #1840.
+**Flakes**: none new. FLAKE-001 did not occur.
+**Gaps**: #20 (Ollama) untestable, `ollama` absent. No model inference this run. Installed via cargo, not the release-binary path, so the binary download branch of #27 is still untested this run. Telemetry consent banner appears on an isolated HOME even with `telemetry.enabled = false` in config; output still completes at rc 0 (harness quirk, not filed).
+**Repo state**: the four `qa-*.md` files are updated in the working tree and stored on the status branch with `state put`. Not committed.
+**Next Slot C candidate**: #28 (Homebrew tap formula, last tested 2026-11-26), the oldest testable row after #27.
+
+---
+
 ## 2026-12-23 — Scheduled run (Slot A PASS + Slot B none + Slot C #23 FAIL, new #1836)
 
 **Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-23 14:07 UTC.
