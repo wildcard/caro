@@ -37,6 +37,9 @@ Active bugs filed by caro-qa-agent requiring investigation and fixes.
 | pending-2 | P2 | ai | `caro ai --once` hangs silently (no output, no timeout msg) when no model; `doctor` doesn't warn | duplicate of #1408 and #1179 (both open), see #1540 — do not file | 2026-10-10 |
 | pending-1 | P2 | docs | CLAUDE.md version banner shows 1.4.0 (GA) instead of 1.5.0 (recurrence of #1044) | fixed by #1478 on 2026-10-11 (closed #1098) — do not file | 2026-10-10 |
 | [#1044](https://github.com/wildcard/caro/issues/1044) | P2 | docs | CLAUDE.md version banner shows 1.1.0 (GA) instead of 1.3.0 | closed | 2026-05-07 |
+| [#1834](https://github.com/wildcard/caro/issues/1834) | P2 | static-matcher | `count lines in all python files` returns `wc $(find . -name '*.txt')` (Pattern 34 hardcodes `*.txt`) | open | 2026-12-22 |
+| [#1836](https://github.com/wildcard/caro/issues/1836) | P2 | cli | `caro do <unknown> --dry-run` exits 0 with a plan; the real run exits 1 `could not find task` | open | 2026-12-23 |
+| [#1840](https://github.com/wildcard/caro/issues/1840) | P2 | install | `install.sh` with cargo on PATH installs outside `CARO_INSTALL_DIR`, reports success, and `caro` is not on the configured PATH | open | 2026-12-24 |
 | [#1834](https://github.com/wildcard/caro/issues/1834) | P2 | cli | Static matcher Pattern 34 hardcodes `*.txt` for "count lines in all <type> files" (`wc $(find . -name '*.txt')` for a Python prompt) | open | 2026-12-22 |
 | [#1760](https://github.com/wildcard/caro/issues/1760) | P1 | ai | `caro ai --once` answers "What exactly should be deleted?" for every prompt; reproduced on aa1b0e6 on 2026-12-10 (matched, not filed by this run) | open | (earlier filing) |
 | [#1792](https://github.com/wildcard/caro/issues/1792) | P2 | ai | `caro ai --once` reports a clarification as "Error: backend error", exit 1; reproduced 2026-12-10 (matched, not filed by this run) | open | (earlier filing) |
