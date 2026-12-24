@@ -7,7 +7,7 @@
 # Stage 1: Builder
 # Build the Rust binary with optimizations
 # -----------------------------------------------------------------------------
-FROM rust:1.83-slim-bookworm AS builder
+FROM rust:1.89-slim-bookworm AS builder
 
 # Install build dependencies
 RUN apt-get update && apt-get install -y \

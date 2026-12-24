@@ -110,7 +110,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Minimum Rust version 1.85 → 1.89**, needed by `rusqlite` 0.41, which
   carries the fixed SQLite.
 - The optional `knowledge` feature no longer builds `lancedb`'s S3, Google
-  Cloud, Azure and DynamoDB clients. Caro only ever opens a local index.
+  Cloud, Azure and DynamoDB clients. Caro only opens LanceDB indexes on the
+  local disk. (ChromaDB still connects to a server.)
 
 ### Paused
 

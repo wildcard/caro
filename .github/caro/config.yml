@@ -94,7 +94,7 @@ release:
 
   # MSRV displayed in release notes and README. Bumps require all four
   # files updated atomically -- see .claude/rules/release-version-alignment.md.
-  msrv: "1.85"
+  msrv: "1.89"
 
 # ─── Coder loop (Pattern 2, wired in #1068) ───────────────────────────
 coder_loop:

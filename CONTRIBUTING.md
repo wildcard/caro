@@ -407,7 +407,7 @@ See [docs/RELEASE_PROCESS.md](docs/RELEASE_PROCESS.md) for complete release secu
 
 ### Prerequisites
 
-- **Rust 1.75 or later** with Cargo
+- **Rust 1.89 or later** with Cargo
 - **Git** for version control
 - **cargo-watch** (optional but recommended): `cargo install cargo-watch`
 - **macOS with Apple Silicon** (optional, for MLX backend development)

@@ -73,8 +73,8 @@ ignore = [
     # (#1669). These entries cover the LEGACY rustls 0.21.12 path, which has no
     # fixed 0.21 release and exists only behind optional, non-default features:
     #   - `chromadb`: chromadb 2.3.0 (latest) -> minreq "https-rustls" -> rustls 0.21.12
-    #   (`knowledge` stopped using it on 2026-12-24, when lancedb dropped its
-    #   cloud storage features.)
+    #   (`knowledge` stopped using it on 2026-12-24, when Caro turned off
+    #   lancedb's cloud storage features.)
     # The default build (`cargo install caro`) does not link rustls 0.21.
     # Caveat: the IDs also match rustls 0.23.45; keep Cargo.lock on >= 0.23.46.
     # Revert: when chromadb drops rustls 0.21, or when the chromadb feature is
@@ -123,19 +123,6 @@ ignore = [
     "RUSTSEC-2026-0398",
     "RUSTSEC-2026-0403",
     "RUSTSEC-2026-0410",
-
-    # -------------------------------------------------------------------------
-    # TRANSITIVE — time crate (MSRV-pinned)
-    # -------------------------------------------------------------------------
-
-    # RUSTSEC-2026-0009: time <0.3.47 vulnerability.
-    # Fix requires time >=0.3.47, but time 0.3.47 depends on time-core 0.1.8.
-    # time-core 0.1.8 requires Rust edition 2024, incompatible with MSRV 1.83.
-    # We pin time-core=0.1.7 to maintain MSRV; time security fix deferred
-    # until time-core publishes an edition-2021-compatible 0.1.8 or MSRV is
-    # raised.
-    # Revert: When time-core ships an MSRV-compatible 0.1.8+, or MSRV is raised.
-    "RUSTSEC-2026-0009",
 
     # -------------------------------------------------------------------------
     # TRANSITIVE — LanceDB / fastembed / knowledge optional feature

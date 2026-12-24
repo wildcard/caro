@@ -81,8 +81,9 @@ with a review date of 2027-01-31.
 newer `lancedb`, and 0.42 (the latest) declares Rust 1.95 against Caro's 1.89.
 
 **Consequences**: The same change removes seven exceptions that no longer
-match anything, so the file goes from 27 to 21. "No new exceptions" still
-holds for everything else.
+match anything, and the one for `time` (RUSTSEC-2026-0009): with a minimum Rust
+version of 1.89, the fixed `time` can be used. The file goes from 27 to 20.
+"No new exceptions" still holds for everything else.
 
 ## D3 — Every check and mechanism says when it is needed
 

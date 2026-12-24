@@ -94,7 +94,7 @@ took the feature out to unblock development. We still want it.
 
 **Next look**: 2027-01-31
 
-**Reason, checks and restore steps**: [decision record](../decisions/2026-12-24-governance-check-paused.md)
+**Reason, checks and restore steps**: [decision record](https://github.com/wildcard/caro/blob/main/docs/decisions/2026-12-24-governance-check-paused.md)
 
 ---
 
@@ -439,6 +439,6 @@ fn generate_schema() {
 
 ---
 
-**Last Updated**: 2026-01-02
-**Total Open Tech Debt Items**: 11
+**Last Updated**: 2026-12-24
+**Total Open Tech Debt Items**: 12
 **Good First Issues**: 4

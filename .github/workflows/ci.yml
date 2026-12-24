@@ -333,9 +333,10 @@ jobs:
         toolchain: "1.89"
         cache-key-suffix: msrv
 
-    # Note: We use --no-default-features to exclude the 'knowledge' feature
-    # because its dependencies (fastembed -> image -> aligned) require Rust 2024
-    # edition, only stabilized in 1.85.
+    # Note: this covers the embedded-cpu build. --no-default-features also
+    # leaves out the optional 'knowledge' feature, whose dependencies would make
+    # this job much longer. After changing them, check it by hand:
+    #   cargo +1.89 check --lib --locked --features knowledge
     - name: Build with Rust 1.89
       run: cargo build --release --locked --no-default-features --features embedded-cpu
 
