@@ -320,10 +320,18 @@ def check_relevance(root, today):
     def add(level, line, message):
         out.append(Finding(level, "relevance", RELEVANCE_FILE.as_posix(), line, message))
 
+    fence = None
     for n, line in enumerate(read(register).splitlines(), 1):
-        if not line.startswith("|"):
+        m = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        if m and (fence is None or m.group(1).startswith(fence) and not m.group(2).strip()):
+            fence = m.group(1) if fence is None else None
             continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if fence or not line.startswith("|"):
+            continue
+        # An escaped pipe (\|) is text inside a cell, not a cell border.
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
+        if cells[-1] == "":
+            cells.pop()
         if cells == RELEVANCE_HEADER or all(re.fullmatch(r":?-+:?", c) for c in cells):
             continue
         listed.update(re.findall(r"`([^`/]+\.ya?ml)`", cells[0]))
@@ -332,8 +340,12 @@ def check_relevance(root, today):
                             + ", ".join(RELEVANCE_HEADER))
             continue
         try:
-            due = date.fromisoformat(cells[3])
+            # fromisoformat alone also takes 20270131 and 2027-W04-7.
+            due = date.fromisoformat(cells[3]) \
+                if re.fullmatch(r"\d{4}-\d{2}-\d{2}", cells[3]) else None
         except ValueError:
+            due = None
+        if due is None:
             add("error", n, f"{cells[0]}: 'Look again' must be a date (YYYY-MM-DD)")
             continue
         if due < today:

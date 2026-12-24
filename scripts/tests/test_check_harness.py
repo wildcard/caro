@@ -332,8 +332,23 @@ class TestRelevance(HarnessFixture):
         self.write(self.REGISTER, self.HEAD + "".join(r + "\n" for r in rows))
 
     def test_listed_workflow_with_future_date_passes(self):
-        self.register("| `ci.yml` | tests | always | 2026-09-26 |")
+        self.register("| `ci.yml` | tests | always | 2027-01-01 |")
         self.assertEqual(self.findings(), [])
+
+    def test_date_of_today_is_not_overdue(self):
+        self.register(f"| `ci.yml` | tests | always | {TODAY} |")
+        self.assertEqual(self.findings(), [])
+
+    def test_fenced_example_rows_are_ignored(self):
+        self.register("| `ci.yml` | tests | always | 2027-01-01 |", "", "```markdown",
+                      "| `new.yml` | example | | someday |", "```", "~~~", "| `x.yml` |", "```", "~~~")
+        self.write(".github/workflows/new.yml", "name: New\n")
+        [f] = self.findings("relevance")
+        self.assertEqual((f.level, f.path), ("error", ".github/workflows/new.yml"))
+
+    def test_escaped_pipe_stays_in_its_cell(self):
+        self.register(r"| `ci.yml` | runs `a \| b` | always | 2027-01-01 |")
+        self.assertEqual(self.findings("relevance"), [])
 
     def test_missing_register_is_error(self):
         self.write(".github/workflows/ci.yml", "name: CI\n")
@@ -360,6 +375,10 @@ class TestRelevance(HarnessFixture):
     def test_missing_condition_or_date_is_error(self):
         for row in ("| `ci.yml` | tests |  | 2027-01-01 |",
                     "| `ci.yml` | tests | always | later |",
+                    "| `ci.yml` | tests | always | 20270101 |",
+                    "| `ci.yml` | tests | always | 2027-W01-1 |",
+                    "| `ci.yml` | tests | always | 2027-13-01 |",
+                    "| `ci.yml` | tests | | 2027-01-01 | |",
                     "| `ci.yml` | tests | always |"):
             with self.subTest(row=row):
                 self.register(row)

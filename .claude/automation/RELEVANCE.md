@@ -31,14 +31,15 @@ proposals until someone looks at each row.
 
 ## Audit exceptions
 
-Each exception carries its own reason, removal condition and review date in
-`.cargo/audit.toml`.
+Each exception carries its own reason and removal condition in
+`.cargo/audit.toml`. The older ones have no review date there, so the date in
+this table applies.
 
 | What | What it gives | Needed when | Look again |
 |---|---|---|---|
 | Exceptions for the `chromadb` and `knowledge` features (12) | A passing audit while optional features wait for upstream fixes | `chromadb` still needs `rustls` 0.21 and `h2` 0.3, and `lancedb` still needs `zstd` 0.13 | 2026-12-31 |
 | Exception for `thrift` | The same, for `knowledge` | The newest `lancedb` that Caro's Rust version can build still brings `thrift` 0.17 | 2027-01-31 |
-| Exception for `time`, and the `time-core` and `home` version pins | Builds on the old minimum Rust version | The minimum Rust version is below 1.88. **It is now 1.89, so these can probably go** | 2026-12-31 |
+| Exceptions older than October 2026 (7: `bincode`, `number_prefix`, `rustls-pemfile`, `core2`, `paste`, `lru`, `rand`) | A passing audit over unmaintained or unsound crates with no known exploit in Caro | The crate is still in `Cargo.lock`, and no upstream release drops or fixes it | 2027-01-31 |
 
 ## Checks on pull requests and pushes
 
@@ -48,7 +49,7 @@ Each exception carries its own reason, removal condition and review date in
 | `cross-platform-ci.yml` | Builds on the systems Caro supports | Caro ships binaries for more than one system | 2027-03-31 |
 | `safety-validation.yml` | Safety patterns still catch what they should | Always; safety is the product | 2027-03-31 |
 | `evaluation.yml`, `llm-tests.yml` | Quality of generated commands | Prompts, models or backends change. A failing result must lead to an action | 2027-01-31 |
-| `cargo-deps.yml`, `dependency-review.yml` | Early warning on new dependencies and licenses | A PR changes dependencies. `cargo-deps.yml` never fails a PR, so check that someone reads it | 2027-01-31 |
+| `cargo-deps.yml`, `dependency-review.yml` | Early warning on new dependencies and licenses | A PR changes dependencies. `cargo-deps.yml` never fails a PR, and its `cargo-deny` step stops at settings in `deny.toml` that the tool has removed, so today it checks nothing | 2027-01-31 |
 | `harness-lint.yml`, `shellcheck.yml`, `codespell.yml` | Working agent files, scripts and spelling | Agents and people both edit the repo | 2027-03-31 |
 | `installer.yml` | `install.sh` still installs Caro | Caro is offered through the install script | 2027-03-31 |
 | `website-tests.yml`, `website-claims.yml`, `static-sites-build.yml` | The sites build, and their claims match the code | The sites are live | 2027-03-31 |
