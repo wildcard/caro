@@ -323,6 +323,56 @@ class TestDeprecations(HarnessFixture):
         self.assertEqual(self.findings("overdue-removal"), [])
 
 
+class TestRelevance(HarnessFixture):
+    REGISTER = ".claude/automation/RELEVANCE.md"
+    HEAD = "| What | What it gives | Needed when | Look again |\n|---|---|---|---|\n"
+
+    def register(self, *rows):
+        self.write(".github/workflows/ci.yml", "name: CI\n")
+        self.write(self.REGISTER, self.HEAD + "".join(r + "\n" for r in rows))
+
+    def test_listed_workflow_with_future_date_passes(self):
+        self.register("| `ci.yml` | tests | always | 2026-09-26 |")
+        self.assertEqual(self.findings(), [])
+
+    def test_missing_register_is_error(self):
+        self.write(".github/workflows/ci.yml", "name: CI\n")
+        [f] = self.findings("relevance")
+        self.assertEqual((f.level, f.path), ("error", self.REGISTER))
+
+    def test_unlisted_workflow_is_error(self):
+        self.register("| `ci.yml` | tests | always | 2027-01-01 |")
+        self.write(".github/workflows/new.yaml", "name: New\n")
+        [f] = self.findings("relevance")
+        self.assertEqual((f.level, f.path), ("error", ".github/workflows/new.yaml"))
+
+    def test_one_row_can_list_several_workflows(self):
+        self.register("| `ci.yml`, `new.yml` | tests | always | 2027-01-01 |")
+        self.write(".github/workflows/new.yml", "name: New\n")
+        self.assertEqual(self.findings("relevance"), [])
+
+    def test_row_for_a_deleted_workflow_is_a_notice(self):
+        self.register("| `ci.yml`, `gone.yml` | tests | always | 2027-01-01 |")
+        [f] = self.findings("relevance")
+        self.assertEqual(f.level, "notice")
+        self.assertIn("gone.yml", f.message)
+
+    def test_missing_condition_or_date_is_error(self):
+        for row in ("| `ci.yml` | tests |  | 2027-01-01 |",
+                    "| `ci.yml` | tests | always | later |",
+                    "| `ci.yml` | tests | always |"):
+            with self.subTest(row=row):
+                self.register(row)
+                [f] = self.findings("relevance")
+                self.assertEqual((f.level, f.line), ("error", 3))
+
+    def test_passed_date_is_a_notice_never_a_failure(self):
+        self.register("| `ci.yml` | tests | always | 2026-09-25 |")
+        [f] = self.findings("relevance")
+        self.assertEqual(f.level, "notice")
+        self.assertEqual(self.run_main("--max-warnings", "0")[0], 0)
+
+
 class TestFrontmatter(unittest.TestCase):
     def test_quotes_block_scalars_and_continuations(self):
         fm = ch.frontmatter("---\nname: \"x\"\ndescription: >-\n  folded\n  text\ntools: Read,\n  Grep\n---\nbody")
