@@ -7,6 +7,9 @@ on:
       - 'src/dogma/**'
       - 'data/cve_rules/**'
       - 'scripts/validate-cve-yaml.ts'
+      - 'scripts/nimble-cve-sync.ts'
+      - 'scripts/tests/cve-sync.test.mjs'
+      - '.github/workflows/cve-rule-sync.yml'
       - 'scripts/package.json'
       - '.claude/beta-testing/**'
       - '.github/workflows/safety-validation.yml'
@@ -53,6 +56,9 @@ jobs:
           # binary directly from scripts/node_modules/.bin rather than
           # going through `npx -w scripts` (which would require a workspace).
           scripts/node_modules/.bin/tsx scripts/validate-cve-yaml.ts "${files[@]}"
+
+      - name: Test the CVE sync (offline)
+        run: node --test scripts/tests/cve-sync.test.mjs
 
   pattern-compilation:
     name: Pattern Compilation Check
