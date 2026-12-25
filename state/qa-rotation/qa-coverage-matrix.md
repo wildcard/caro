@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-24
+**Last updated**: 2026-12-25
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -23,6 +23,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-18 | PASS (aa1b0e6, debug build embedded-cpu 1m 00s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 with stdin closed and isolated HOME. FLAKE-001 not triggered |
 | 2026-12-19 | PASS (aa1b0e6, debug build embedded-cpu 58s, BUILD_RC=0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 with stdin closed and isolated HOME. FLAKE-001 not triggered |
 | 2026-12-24 | PASS (aa1b0e6, debug build embedded-cpu, BUILD_RC=0 49s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run "list files in current directory"` gave `ls -la`, rc 0 with stdin closed and isolated HOME. FLAKE-001 not triggered. Telemetry banner printed but did not block |
+| 2026-12-25 | PASS (aa1b0e6, debug build embedded-cpu 1m 01s, rc 0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`ls -la`, rc 0, isolated HOME, telemetry disabled via `caro config set`) | First attempt used a wrong telemetry config path, so the dry-run hit the consent prompt (my setup error, not a finding); rerun clean |
 | 2026-05-23 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 reproduced (2nd total, 16-day gap; 7-day window clean); new --edit flag present |
 | 2026-05-24 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; v1.4.0 confirmed shipped |
 | 2026-05-25 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; #1044 verified closed; Slot B revealed P1 regression (#1169) |
@@ -149,7 +150,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 25 | Website homepage caro.sh (curl + parse) | website | 2026-12-15 | PASS (200, schema softwareVersion 1.5.0 at aa1b0e6) | — |
 | 26 | Website docs pages (curl + parse) | docs | 2026-12-16 | PASS (/docs/, /evals/, /docs/safety/, /docs/configuration/ 200; all 8 `/docs/*` links on /docs/ return 200) | — |
 | 27 | Install script `install.sh` (repo root) | install | 2026-12-24 | FAIL (2026-12-24 at aa1b0e6, non-interactive run with `CARO_INSTALL_DIR` set and cargo on PATH: installer reports success, but `caro` is installed into `$CARGO_HOME/bin`, not `CARO_INSTALL_DIR`, and is not on the PATH it writes; the release-binary step is never tried. Earlier 2026-11-25: download and checksum OK; the rc gets a broken `caro --completion` line and an ignored `CARO_SAFETY_LEVEL`) | [#1840](https://github.com/wildcard/caro/issues/1840) (new, P2); [#1787](https://github.com/wildcard/caro/issues/1787), [#1788](https://github.com/wildcard/caro/issues/1788), [#1786](https://github.com/wildcard/caro/issues/1786) |
-| 28 | Homebrew tap formula | install | 2026-11-26 | FAIL (version, URLs, checksums and `test do` OK per the run; caveats use `caro --completion`; the docs name two different taps) | [#1790](https://github.com/wildcard/caro/issues/1790) |
+| 28 | Homebrew tap formula | install | 2026-12-25 | FAIL (2026-12-25 at aa1b0e6: all four pinned sha256 match the published v1.5.0 assets; `scripts/tests/test_homebrew_formula.py` 7 passed; caveat `caro --completion` still exits 2, reproduced; tap README layout unchanged; no new evidence for #1790) | [#1790](https://github.com/wildcard/caro/issues/1790) |
 | 29 | `caro --safety strict/moderate/permissive` modes | safety | 2026-12-18 | INCONCLUSIVE (2026-12-18: the flag is accepted for all three levels, but the medium-risk prompt "recursively delete the build directory" returns the CPU-stub clarification "What exactly should be deleted?" at every level, so the levels cannot be told apart; `config set safety strict` is also masked by the stub. An invalid `--safety bogus` exits 0 with no error, the same symptom as before. Earlier 2026-11-18: config value ignored; invalid flag silently Moderate) | [#1771](https://github.com/wildcard/caro/issues/1771) (open, matched, no new evidence so no comment); blocked by [#1269](https://github.com/wildcard/caro/issues/1269) |
 | 30 | `caro --verbose` timing output | cli | 2026-12-08 | PASS | — (text and `--output json` debug/timing fields both correct across two differently-worded static-matcher prompts; `executed:true` alongside `dry_run:true` is documented intentional behavior, not a bug — `src/cli/mod.rs:79-86`) |
 | 31 | i18n website locale smoke (curl /es/, /fr/, /ja/) | i18n | 2026-12-17 | PASS (2026-12-17: /, /es/, /fr/, /ja/ all 200; html lang es/fr/ja and localized titles correct; earlier: /es/ needed a retry on 2026-10-20, FLAKE-003) | — |
@@ -250,6 +251,7 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 - Website surfaces (#25, #26) can be tested with `curl` + Python parsing alone — no caro build needed.
 - Surfaces requiring model download (#19, #20) should be tested from an environment with a pre-downloaded model; note in session log if sandbox blocks download.
 - 2026-12-19: Slot C #21 tested (FAIL, known #1777/#1778). #20 Ollama skipped again (no ollama binary). Next Slot C candidate: #22 (`caro experiment / adopt / why`, last tested 2026-11-22, oldest dated surface after #21).
+- 2026-12-25: Slot C #28 retested (FAIL, #1790 unchanged; checksums PASS). Slot B none (no merges since 2026-12-22; origin/main aa1b0e6). Next Slot C candidate: #33 (`caro ai` decision gates, last tested 2026-11-27, oldest testable row after #28). #20 still untestable.
 - Next Slot C candidates (historical, tie on 'never', pick lowest #): surface #11 (`caro ai --continue-session`), surface #12 (`caro assess`).
 - Surface #14 (`config get/set/show/reset`): partially passes — `show` and `reset` work; `get` and `set` only support 4 keys (`backend`, `model-name`, `shell`, `safety`); `telemetry.enabled` rejected (P1, see #1332).
 - Next Slot C candidate: surface #11 (`caro ai --continue-session`) or #12 (`caro assess`) — both 'never'.
