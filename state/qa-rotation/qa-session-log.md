@@ -4,6 +4,24 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-25 — Scheduled run (Slot A PASS + Slot B none + Slot C #28 FAIL, no new findings)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-25 14:07 UTC.
+**Preflight**: checkout at `/home/user/caro` on `claude/laughing-cannon-kku6rf`; `cargo 1.100.1`, `gh`, `python3`, `jq` present; `bin/routine-status show` and `state get` work; REST search via `gh api` succeeded. Shellcheck absent (session hook note; not needed for QA).
+**State source**: all four `qa-*` files restored with `bin/routine-status state get qa-rotation <bare-name>` (exit 0 each) before other work.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`. `origin/main` and HEAD are both `aa1b0e6`.
+**Slot A (PASS)**: `cargo build --no-default-features --features embedded-cpu` (debug, rc 0, 1m 01s). `--version` rc 0. `--help` rc 0 (118 lines). `doctor` rc 0 ("No ready backend", no model, Ollama absent; expected). `--dry-run "list files in current directory"` rc 0, generated `ls -la`, isolated HOME with telemetry disabled through `caro config set telemetry.enabled false`. FLAKE-001 not triggered.
+**Harness note (not a finding)**: my first Slot A attempt wrote the telemetry setting to the wrong path, so `doctor` and the dry-run hit the consent prompt (`doctor` rc 101). Rerun with `caro config set` returned rc 0 on both.
+**Slot B (none)**: `search/issues repo:wildcard/caro is:pr is:merged merged:>=2026-12-22` returned no PRs. `origin/main` last commit still 2026-11-02.
+**Slot C #28 (FAIL, known, no new evidence)**: Homebrew tap formula `homebrew-tap/Formula/caro.rb`, version 1.5.0. All four pinned sha256 values match the published v1.5.0 assets (macos-silicon, macos-intel, linux-arm64, linux-amd64), downloaded from the release. `scripts/tests/test_homebrew_formula.py`: 7 passed. The caveat command `caro --completion bash` still exits 2 (`unexpected argument '--completion'`), which matches #1790.
+**Findings**: 0 new (P0 0, P1 0, P2 0). #1790 still covers the caveat and tap-layout findings; no comment added (no new evidence beyond this revision).
+**Flakes**: none new. FLAKE-001 did not occur.
+**Gaps**: #20 (Ollama) untestable, `ollama` absent. Slot C did not install the Homebrew formula (no brew here), so the `brew` install path is not exercised. The release-binary path of the formula was checked by checksum only.
+**Repo state**: the four `qa-*.md` files are updated in the working tree and stored with `state put`. Not committed.
+**Next Slot C candidate**: #33 (`caro ai` decision gates, last tested 2026-11-27), the oldest testable row after #28.
+
+---
+
 ## 2026-12-24 — Scheduled run (Slot A PASS + Slot B none + Slot C #27 FAIL, new #1840)
 
 **Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-24 14:07 UTC.
