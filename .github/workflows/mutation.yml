@@ -25,6 +25,9 @@ on:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
+  # scripts/check-mutation-report.py reads this version's report layout.
+  # Change both together.
+  CARGO_MUTANTS_VERSION: '27.1.0'
 
 permissions:
   contents: read
@@ -58,7 +61,7 @@ jobs:
           key: ${{ runner.os }}-mutants-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Install cargo-mutants
-        run: cargo install cargo-mutants --locked
+        run: cargo install cargo-mutants --version "$CARGO_MUTANTS_VERSION" --locked
 
       - name: Run mutation tests on src/safety/
         env:
@@ -68,6 +71,10 @@ jobs:
           # Only the deterministic tests that pin src/safety/. The full suite
           # includes LLM-dependent tests (see llm-tests.yml) that fail without
           # a model, and cargo-mutants tests nothing when its baseline fails.
+          # Left out, though they name the validator: website_claims (prints a
+          # warning when a command is not blocked, never fails), evaluation
+          # (scores backends, fails offline) and embedded_backend_contract
+          # (model loading; its generation tests are ignored).
           # --cargo-arg (not `-- args`) also limits the build phase.
           # --in-place keeps .git, so build.rs does not force a second rebuild.
           status=0
@@ -86,6 +93,8 @@ jobs:
             --cargo-arg=--test=custom_patterns_toml \
             --cargo-arg=--test=property_tests \
             --cargo-arg=--test=e2e_guard \
+            --cargo-arg=--test=error_handling_tests \
+            --cargo-arg=--test=integration_tests \
             || status=$?
           # 2 = mutants survived, 3 = mutants timed out: report, don't fail.
           # Anything else (4 = baseline failed) means nothing was measured.
@@ -94,29 +103,20 @@ jobs:
             *) exit "$status" ;;
           esac
 
-      - name: Summarize results
+      - name: Record every mutant in scope
         run: |
-          {
-            echo "## Safety Mutation Testing Results (shard ${{ matrix.shard }}/4)"
-            echo ""
-            jq -r '
-              "| Outcome | Count |",
-              "|---------|-------|",
-              "| Caught (test killed mutant) | \(.caught) |",
-              "| Missed (mutant survived — gap in tests) | \(.missed) |",
-              "| Timeout | \(.timeout) |",
-              "| Unviable | \(.unviable) |",
-              "| **Total** | **\(.total_mutants)** |"
-            ' mutants.out/outcomes.json
-            if [ -s mutants.out/missed.txt ]; then
-              echo ""
-              echo "### Surviving mutants (action required)"
-              echo ""
-              echo '```'
-              head -50 mutants.out/missed.txt
-              echo '```'
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          # The unsharded list for the same filter. The report check compares
+          # this shard's plan and results against it.
+          cargo mutants --list --json --file 'src/safety/**/*.rs' \
+            > mutants.out/all-mutants.json
+
+      - name: Check and summarize this shard's report
+        env:
+          SHARD: ${{ matrix.shard }}/4
+        run: |
+          python3 scripts/check-mutation-report.py shard mutants.out \
+            --shard "$SHARD" --version "$CARGO_MUTANTS_VERSION" \
+            >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload mutants.out artifact
         if: always()
@@ -125,3 +125,34 @@ jobs:
           name: mutants-out-${{ github.run_id }}-${{ matrix.shard }}
           path: mutants.out/
           retention-days: 30
+          # A re-run of a failed shard must be able to replace its report.
+          overwrite: true
+
+  verify-report:
+    name: Check that all 4 shards reported
+    needs: mutation-test
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require every shard job to pass
+        # Artifacts outlive a re-run. Without this, a report from an earlier
+        # attempt could stand in for a shard that failed in this one.
+        env:
+          SHARDS_RESULT: ${{ needs.mutation-test.result }}
+        run: test "$SHARDS_RESULT" = success
+
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Download shard reports
+        uses: actions/download-artifact@v8
+        with:
+          pattern: mutants-out-${{ github.run_id }}-*
+          path: shards
+
+      - name: Check the combined report
+        run: |
+          python3 scripts/check-mutation-report.py merge shards \
+            --shards 4 --version "$CARGO_MUTANTS_VERSION" \
+            >> "$GITHUB_STEP_SUMMARY"
