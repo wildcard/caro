@@ -3,6 +3,19 @@
 > One-line-per-night journal maintained by the **caro-integrator** agent.
 > Newest entries on top. Append, don't overwrite.
 
+## 2026-12-25 (23:00 PT fire) -- no delta; 1.5.0 unchanged, #1754 head unchanged, no integration issue or merge since 12-20
+
+- **Delta check first:** state read before other work (`integrations-status.md` and `integrator-log.md` from `state/caro-integrator/`, rc 0). `git fetch origin`: `origin/main` = `aa1b0e61`, zero commits since 12-20. `cargo search caro` max `1.5.0`; installed `caro --version` -> `caro 1.5.0 ( crates.io)`. The crates.io JSON API returned a non-JSON body tonight, so the max version comes from cargo, not the API.
+- **Issue and PR delta:** `gh issue list --label integration --state all` updated since 12-20 -> none. Merged PRs since 12-20 -> none. #1754 (#1723 stdin fix) head `66bafe7d`, last updated 12-11, still `UNSTABLE` for the main-inherited `Security Audit` red and cancelled `macos-14`; unchanged since the 12-20 pass. #1723 last updated 12-20, no new evidence. The open integrator PRs (#1738, #1758, #1492, #1719 and others) are still waiting on a human decision; no new review activity found.
+- **Validated:** none rerun. No published surface changed since the 12-13 MLX downgrade and the 12-20 Linux repro of #1723. Repeating the same checks would only produce date-only evidence.
+- **Shipped:** this log entry only. No matrix edit and no PR. A new integrator PR would duplicate #1754, #1738 or #1645/#1648, and the playbook says to update existing PRs instead.
+- **Filed:** none. Nothing new found that is not already tracked (#1723, #1645, #1671, #1623, #1490, #928, #929, #932).
+- **Discovered:** nothing new to research. The blocker is still the same: #1754 and #1738 need a human decision, and the release cadence gap (crates 1.5.0 unreleased fixes on main) is out of this routine's scope.
+- **Owner choices (unchanged):** (1) merge or close #1754 (#1723 stdin hang), (2) review #1738 (docs for 1.5.0), (3) cut a 1.5.x release so the published binary carries the fixes on main.
+- **Next pass should:** if #1754 gets a human decision or its inherited red clears, re-run the stdin repro on the PR head build, not the published one. Otherwise repeat the delta check and record no-delta.
+
+---
+
 ## 2026-12-20 (23:00 PT fire) -- no delta; QA Linux repro of #1723 attached, no integrator PR
 
 - **Delta check first:** state read before other work (`state/caro-integrator/`, rc 0 for both files). `origin/main` = `aa1b0e61` (2026-11-02), zero commits since. crates.io max `1.5.0`; installed `caro 1.5.0 ( crates.io)`, unchanged. No integration-labelled issue created since 11-02 (#1732 closed 11-02).
