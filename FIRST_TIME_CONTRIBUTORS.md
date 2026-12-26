@@ -98,6 +98,8 @@ Pick an issue that excites you! We've created **10 fabulous first-time issues** 
 3. Ask any questions you have
 4. Wait for assignment (usually < 24 hours)
 
+Before implementation, read our [contributor intake and evidence guide](docs/development/CONTRIBUTOR_INTAKE.md). It explains how we agree on scope, welcome AI assistance, work in a fork and draft PR, and help you provide reproducible evidence without weakening safety or review requirements.
+
 ### Step 3: Set Up Your Development Environment
 
 Follow our [CONTRIBUTING.md](CONTRIBUTING.md) setup guide. If you get stuck:
