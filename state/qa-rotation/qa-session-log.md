@@ -4,6 +4,44 @@ Reading order: most recent first.
 
 ---
 
+## 2026-12-27 — Scheduled run (Slot A PASS + Slot B none + Slot C #33 FAIL known, no new findings)
+
+**Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-27 14:07 UTC.
+**Revision under test**: `caro 1.5.0 (aa1b0e6 2026-11-02)`; `origin/main` and HEAD are both `aa1b0e6`. rustc 1.100.1, Ubuntu 24.04.5 x86_64.
+**Preflight**: checkout, REST via `gh api`, cargo, git, python3, jq and `bin/routine-status` work. shellcheck absent (not used).
+**State source**: four `qa-*` files restored with `state get qa-rotation <file>` into `.claude/memory/` (exit 0 each).
+
+### Slot A — Smoke (PASS)
+
+- Build `--no-default-features --features embedded-cpu` (debug): rc 0, 1m 09s.
+- `--version` rc 0; `--help` rc 0 (118 lines); `doctor` rc 0 (no model, Ollama absent).
+- `--dry-run "list files in current directory" </dev/null`: `ls -la`, rc 0.
+- Same command with an open stdin pipe: no output, rc 124, 2 of 2. In a further run the main thread was blocked in `read(0)` (`anon_pipe_read`). This is #1723.
+
+### Slot B — Merged diff
+
+None. The newest merge is #1740 (2026-11-02), before the last QA state.
+
+### Slot C — Surface #33 `caro ai` decision gates (FAIL, existing #1792)
+
+- PASS: `clarification_gate_contract` 2/2; lib tests filtered on `decision:: prompts::intent risk_judge calibration confidence` 58/58.
+- PASS: main path with a non-static prompt gives the typed question, exit 0, in plain, JSON and YAML (YAML was not tested before).
+- FAIL (known): `caro ai --once` with the same prompt prints `Error: backend error: Clarification needed: …`, rc 1. Same revision as #1792, so no comment.
+- Not filed (known): "compress the logs folder", "compress the photos directory" and "archive the src folder as backup.tar.gz" all give `tar -czf archive.tar.gz directory/`. #1662 lists this template; #976 and #1116 own the class; PR #1663 (open) declines dropped values. #1662 says do not file duplicates.
+
+### Correction to 2026-12-26
+
+That run logged the dry-run hang as FLAKE-001 and commented on closed #1440 as a possible regression. The likely cause is the open stdin pipe (#1723): this run had no model either and passed with `</dev/null`. A correction is posted on #1440. The 12-26 run did not record its stdin state, so this is likely, not proven.
+
+### Findings and gaps
+
+- New issues: 0 (P0 0, P1 0). Comments: 1 (#1440 correction). No issue filed, so no validator check was due.
+- Gaps: #20 (Ollama) untestable; no real model inference (the CPU backend is a stub, #1269).
+- PR #1754 (open) targets #1723.
+- Next Slot C candidate: #35 (`caro export`, last tested 2026-11-28).
+
+---
+
 ## 2026-12-26 — Scheduled run (Slot A FLAKE on dry-run, Slot C #10 FAIL, Slot C rule error, no new findings)
 
 **Trigger**: scheduled cron (caro-qa-agent: daily QA rotation), fired 2026-12-26 14:07 UTC.
