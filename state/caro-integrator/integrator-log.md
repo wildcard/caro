@@ -3,6 +3,19 @@
 > One-line-per-night journal maintained by the **caro-integrator** agent.
 > Newest entries on top. Append, don't overwrite.
 
+## 2026-12-26 (23:00 fire) -- first `remote-backends` validation of published 1.5.0; `--model-name` ignored for three backends (#1843)
+
+- **Delta check first:** `origin/main` = `aa1b0e61`, unchanged since 11-02. crates.io max `1.5.0` = installed `caro 1.5.0`. Issue activity since 12-25: #1723 (review comment), #1841 (new: Droid and Amp guard adapters), #1782 (contributor volunteered).
+- **Validated:** built `cargo install caro --version 1.5.0 --locked --features remote-backends --root <tmp>`; macOS arm64; local stub recorded requests; all runs `--dry-run`. Ollama, vLLM and Exo: FAIL (`--model-name` ignored). OpenRouter and Grok: PASS at wire format only. Default binary `--backend ollama`: EXPECTED_REFUSAL, exit 1. Real Ollama without the hardcoded model: 404, embedded fallback, exit 0.
+- **Also confirmed:** `caro skill install` outside the repo root fails on the published binary (exit 1). Same as #1782, so no comment.
+- **Fix check:** PR #1598 at `21c9bbef`, built locally, sends the chosen model on all three backends. It has no Rust CI jobs, because its base is `claude/google-ax-model-profiles`. PR #1664 (draft, conflicting) fixes vLLM only.
+- **Filed:** #1843 (P1, fp:caro-integrator/model-name-ignored-remote-backends). No PR: #1598 already has the fix.
+- **PR state:** #1754 `66bafe7d` UNSTABLE: Security Audit and check-labels failed, macos-14 cancelled, no human review. The 12-26 comment on #1723 says "Hold pending Kobi": the stdin-versus-trailing-words order contradicts spec 002 FR-008. #1738 `c79571c0` CLEAN, no human review.
+- **Not tested:** generation by a real Ollama, vLLM, Exo, OpenRouter or Grok model.
+- **Next pass should:** if #1598 changes head or base, re-run the stub check and read its Rust CI. Do not repeat the 1.5.0 stub runs. The Claude row has had no `remote-backends` test.
+
+---
+
 ## 2026-12-25 (23:00 PT fire) -- no delta; 1.5.0 unchanged, #1754 head unchanged, no integration issue or merge since 12-20
 
 - **Delta check first:** state read before other work (`integrations-status.md` and `integrator-log.md` from `state/caro-integrator/`, rc 0). `git fetch origin`: `origin/main` = `aa1b0e61`, zero commits since 12-20. `cargo search caro` max `1.5.0`; installed `caro --version` -> `caro 1.5.0 ( crates.io)`. The crates.io JSON API returned a non-JSON body tonight, so the max version comes from cargo, not the API.
