@@ -21,6 +21,7 @@ Document flaky behaviours observed during QA runs. A flake observed 3+ times in 
 **Impact**: `caro ai --once` cannot complete in this environment — backend init blocks on model download with no timeout and no fallback. Use `caro --version`, `--help`, `doctor`, and `--dry-run` as proxy for binary health; use `cargo test --lib` for functional coverage.  
 **Occurrence log**:
 - 2026-05-07: observed once
+- 2026-12-27: not triggered (`--dry-run </dev/null` rc 0 with no model). The 2026-12-26 entry is probably FLAKE-004 (#1723), not this flake
 - 2026-12-22: not triggered (static matcher answered `--dry-run`; no model download attempted). Telemetry consent on a fresh HOME is a harness artifact, not FLAKE-001.
 - 2026-12-16: not triggered (`--dry-run` served by static matcher, rc 0)
 - 2026-12-10: not observed (`--dry-run` served by static matcher; no model download attempted) on `caro -p ... --dry-run` (pre-v1.5.0; static matcher fallback not yet present)
@@ -152,6 +153,8 @@ Document flaky behaviours observed during QA runs. A flake observed 3+ times in 
 **Cause**: known, tracked in the open #1723: the top-level path reads stdin whenever it is not a terminal, even when `-p` gives the prompt (`src/main.rs`, checked on main). PR #1043 gates the read; it is open and held.
 **Occurrence log**:
 - 2026-11-11: observed once (#1762); not reproduced with `</dev/null`
+- 2026-12-26: likely this, first logged as FLAKE-001 (180 s, no output, rc 124; stdin state not recorded)
+- 2026-12-27: reproduced on purpose at aa1b0e6, 2 of 2 (open pipe rc 124; `</dev/null` rc 0). Main thread blocked in `read(0)`. PR #1754 (open) also targets it
 **Promotion threshold**: not applicable: the cause is known. Run `caro` with `</dev/null` in scripts until #1043 lands.
 ## Resolved flakes
 
