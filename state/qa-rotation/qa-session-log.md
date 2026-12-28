@@ -4213,3 +4213,14 @@ After committing the partial-pass log above, I rebuilt with default features (`c
 - **Findings**: 0 new. No issue filed. P0 0, P1 0.
 - **Gaps**: #20 (Ollama) untestable, binary absent. No model inference exercised. `gh auth status` token invalid; REST used.
 - **Next Slot C candidate**: #19 (embedded model command quality, last tested 2026-11-24). Tie with #23 at that date; lowest # first.
+
+## 2026-12-28 (caro-qa-agent, scheduled daily rotation)
+
+- **Preflight**: checkout at `aa1b0e6`; `cargo`, `gh`, `jq`, `bin/routine-status` present; REST reads and issue create work.
+- **State**: all four `qa-*` files restored with `state get qa-rotation <file>` (rc 0 each).
+- **Slot A (PASS)**: `cargo build --no-default-features --features embedded-cpu` debug, 42 s, rc 0. `--version` rc 0 (`caro 1.5.0 (aa1b0e6 2026-11-02)`). `--help` rc 0 (118 lines). `doctor` rc 0 (no model, Ollama absent). `--dry-run "list files in current directory"` gave `ls -la`, rc 0 (isolated HOME, telemetry off, `</dev/null`).
+- **Slot B (none)**: no PR merged after 2026-11-02 in the 30 most recently updated closed PRs. `origin/main` is `aa1b0e6`.
+- **Slot C #35 `caro export` (FAIL, new)**: [#1845](https://github.com/wildcard/caro/issues/1845), P2. After a `DO` line edit, `run --dry-run` and `export` use the old lock. Validator accepted the report.
+- **Noted, not filed**: `caro export <name> -o tasks/<name>.caro` overwrites the task source with no warning (rc 0). The path is explicit, as with other `-o` flags.
+- **Flakes**: none observed.
+- **Next Slot C candidate**: #34 (last tested 2026-11-29).
