@@ -3624,11 +3624,6 @@ async fn main() {
     // explicit opt-out in config always wins.
     let telemetry_env = std::env::var(caro::telemetry::config::ENV_TELEMETRY_ENABLED).ok();
     let env_forces_off = caro::telemetry::config::env_disables(telemetry_env.as_deref());
-    let telemetry_enabled_for_session = caro::telemetry::config::resolve_enabled(
-        user_config.telemetry.enabled,
-        cli.no_telemetry,
-        telemetry_env.as_deref(),
-    );
 
     // Check for first-run consent
     // Skip interactive consent for non-human output formats (json, yaml)
@@ -3675,6 +3670,15 @@ async fn main() {
             let _ = cm.save(&user_config);
         }
     }
+
+    // Resolve AFTER the consent block, so the user's answer takes effect in
+    // this same invocation. Computing it earlier let a "No" answer still
+    // collect when the stored config was true.
+    let telemetry_enabled_for_session = caro::telemetry::config::resolve_enabled(
+        user_config.telemetry.enabled,
+        cli.no_telemetry,
+        telemetry_env.as_deref(),
+    );
 
     // Create telemetry storage and collector only when telemetry is active.
     // When disabled, no database, directory, uploader or global hook is created.
