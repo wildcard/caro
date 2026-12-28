@@ -53,13 +53,18 @@ pub async fn handle_telemetry(cmd: TelemetryCommands, storage_path: PathBuf) -> 
 
 /// Show queued telemetry events
 async fn show_events(storage_path: PathBuf, limit: usize, session: Option<String>) -> Result<()> {
-    let storage =
-        TelemetryStorage::new(storage_path).context("Failed to open telemetry storage")?;
-
-    let events = if let Some(session_id) = session {
-        storage.get_session_events(&session_id).await?
-    } else {
-        storage.get_pending_events(limit).await?
+    // Read-only and never creates the database. No file means no events.
+    let events = match TelemetryStorage::open_existing(storage_path, true)
+        .context("Failed to open telemetry storage")?
+    {
+        Some(storage) => {
+            if let Some(session_id) = session {
+                storage.get_session_events(&session_id).await?
+            } else {
+                storage.get_pending_events(limit).await?
+            }
+        }
+        None => Vec::new(),
     };
 
     if events.is_empty() {
@@ -235,17 +240,35 @@ async fn show_events(storage_path: PathBuf, limit: usize, session: Option<String
 
 /// Export telemetry data to JSON file
 async fn export_events(storage_path: PathBuf, output: Option<PathBuf>) -> Result<()> {
-    let storage =
-        TelemetryStorage::new(storage_path).context("Failed to open telemetry storage")?;
-
     let output_path = output.unwrap_or_else(|| {
         let date = chrono::Utc::now().format("%Y%m%d").to_string();
         PathBuf::from(format!("telemetry-{}.json", date))
     });
 
-    let json = storage.export_json().await?;
+    // Read-only and never creates the database. No file means an empty export.
+    let json = match TelemetryStorage::open_existing(storage_path, true)
+        .context("Failed to open telemetry storage")?
+    {
+        Some(storage) => {
+            let report = storage.export_redacted().await?;
+            if report.skipped > 0 {
+                eprintln!(
+                    "{} stored event(s) failed redaction and were not exported.",
+                    report.skipped
+                );
+            }
+            report.json
+        }
+        None => "[]".to_string(),
+    };
 
-    std::fs::write(&output_path, json).context("Failed to write export file")?;
+    // create_new: never overwrite an existing file. A failure leaves it intact.
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&output_path)
+        .with_context(|| format!("Refusing to overwrite or create {}", output_path.display()))?;
+    std::io::Write::write_all(&mut file, json.as_bytes()).context("Failed to write export file")?;
 
     println!();
     println!("{}", "✓ Telemetry data exported successfully".green());
@@ -260,8 +283,15 @@ async fn export_events(storage_path: PathBuf, output: Option<PathBuf>) -> Result
 
 /// Clear all queued events
 async fn clear_events(storage_path: PathBuf, force: bool) -> Result<()> {
-    let storage =
-        TelemetryStorage::new(storage_path).context("Failed to open telemetry storage")?;
+    // Never creates the database. Clear only deletes rows, never the file.
+    let Some(storage) = TelemetryStorage::open_existing(storage_path, false)
+        .context("Failed to open telemetry storage")?
+    else {
+        println!();
+        println!("{}", "No telemetry events to clear.".bright_black());
+        println!();
+        return Ok(());
+    };
 
     let count = storage.count_events().await?;
 
@@ -315,7 +345,7 @@ async fn show_status(storage_path: PathBuf) -> Result<()> {
         let full_config: toml::Value = toml::from_str(&content)?;
 
         if let Some(telemetry) = full_config.get("telemetry") {
-            toml::from_str::<TelemetryConfig>(&telemetry.to_string())?
+            telemetry.clone().try_into::<TelemetryConfig>()?
         } else {
             TelemetryConfig::default()
         }
@@ -323,10 +353,13 @@ async fn show_status(storage_path: PathBuf) -> Result<()> {
         TelemetryConfig::default()
     };
 
-    let storage =
-        TelemetryStorage::new(storage_path.clone()).context("Failed to open telemetry storage")?;
-
-    let event_count = storage.count_events().await?;
+    // Read-only and never creates the database.
+    let event_count = match TelemetryStorage::open_existing(storage_path.clone(), true)
+        .context("Failed to open telemetry storage")?
+    {
+        Some(storage) => storage.count_events().await?,
+        None => 0,
+    };
 
     println!();
     println!("{}", "═".repeat(60).bright_blue());
@@ -433,5 +466,34 @@ mod tests {
 
         let result = clear_events(db_path, true).await;
         assert!(result.is_ok());
+    }
+
+    #[tokio::test]
+    async fn test_read_only_commands_create_nothing_when_absent() {
+        let temp_dir = TempDir::new().unwrap();
+        let db_path = temp_dir.path().join("sub").join("events.db");
+        let output_path = temp_dir.path().join("out.json");
+
+        show_events(db_path.clone(), 10, None).await.unwrap();
+        export_events(db_path.clone(), Some(output_path.clone()))
+            .await
+            .unwrap();
+        clear_events(db_path.clone(), true).await.unwrap();
+
+        assert!(!db_path.exists(), "no database may be created");
+        assert!(!db_path.parent().unwrap().exists(), "no directory created");
+        assert_eq!(std::fs::read_to_string(&output_path).unwrap().trim(), "[]");
+    }
+
+    #[tokio::test]
+    async fn test_export_refuses_to_overwrite() {
+        let temp_dir = TempDir::new().unwrap();
+        let db_path = temp_dir.path().join("events.db");
+        let output_path = temp_dir.path().join("out.json");
+        std::fs::write(&output_path, "keep me").unwrap();
+
+        let result = export_events(db_path, Some(output_path.clone())).await;
+        assert!(result.is_err());
+        assert_eq!(std::fs::read_to_string(&output_path).unwrap(), "keep me");
     }
 }
