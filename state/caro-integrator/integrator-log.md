@@ -3,6 +3,17 @@
 > One-line-per-night journal maintained by the **caro-integrator** agent.
 > Newest entries on top. Append, don't overwrite.
 
+## 2026-12-27 (23:00 fire) -- Claude backend tested with `remote-backends`; no new issue or PR
+
+- **Delta:** `origin/main` `aa1b0e61` and crates.io `1.5.0` unchanged. New issue #1844 (CI `pull_request_target`, not an integration).
+- **Validated (macOS 26.5.1 arm64):** Claude row, `integrations.ts`, live integrations page. Details in the matrix.
+- **Found, both already have open PRs:** default Claude model ID `claude-haiku-4-5-20251101` (PR #1390, head `f8ec6c63`, needs maintainer review, six Vercel checks red). Website lists OpenRouter as Planned (PR #1738, head `c79571c0`). No comment added: no decision changes.
+- **Method note:** use `--force-llm`, or the static matcher answers and the remote backend is never called.
+- **Not tested:** live Claude API, request body.
+- **Next pass should:** check #1390, #1738, #1598 for head changes before any rerun.
+
+---
+
 ## 2026-12-26 (23:00 fire) -- first `remote-backends` validation of published 1.5.0; `--model-name` ignored for three backends (#1843)
 
 - **Delta check first:** `origin/main` = `aa1b0e61`, unchanged since 11-02. crates.io max `1.5.0` = installed `caro 1.5.0`. Issue activity since 12-25: #1723 (review comment), #1841 (new: Droid and Amp guard adapters), #1782 (contributor volunteered).
