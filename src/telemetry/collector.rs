@@ -99,6 +99,13 @@ impl TelemetryCollector {
     /// persisting them to storage. Errors are logged but don't crash the app.
     async fn event_loop(storage: Arc<TelemetryStorage>, mut rx: mpsc::UnboundedReceiver<Event>) {
         while let Some(event) = rx.recv().await {
+            // Never persist an event that fails redaction. Log the fact only,
+            // not the matched text, which may itself be sensitive.
+            if super::redaction::validate_event(&event).is_err() {
+                tracing::debug!("Dropped telemetry event that failed redaction");
+                continue;
+            }
+
             // Store event asynchronously
             if let Err(e) = storage.store_event(&event).await {
                 tracing::warn!("Failed to store telemetry event: {}", e);
@@ -185,5 +192,23 @@ mod tests {
 
         assert_eq!(collector1.session_id(), collector2.session_id());
         assert_eq!(collector1.is_enabled(), collector2.is_enabled());
+    }
+
+    #[tokio::test]
+    async fn test_collector_drops_events_failing_redaction() {
+        let temp_dir = TempDir::new().unwrap();
+        let db_path = temp_dir.path().join("test.db");
+        let storage = Arc::new(TelemetryStorage::new(db_path).unwrap());
+        let collector = TelemetryCollector::new(storage.clone(), true);
+
+        // Synthetic path-bearing event must never be persisted.
+        collector.emit(EventType::BackendError {
+            backend: "/Users/fixture-user/private".to_string(),
+            error_category: "load_failed".to_string(),
+            recoverable: false,
+        });
+        tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
+
+        assert_eq!(storage.count_events().await.unwrap(), 0);
     }
 }

@@ -2,7 +2,7 @@
 
 use super::Event;
 use anyhow::{Context, Result};
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OpenFlags};
 use std::path::PathBuf;
 use tokio::sync::Mutex;
 
@@ -18,6 +18,17 @@ use tokio::sync::Mutex;
 /// The storage is thread-safe and async-ready via Mutex.
 pub struct TelemetryStorage {
     conn: Mutex<Connection>,
+}
+
+/// Result of a redacted export.
+#[derive(Debug)]
+pub struct ExportReport {
+    /// Pretty-printed JSON array of events that passed redaction.
+    pub json: String,
+    /// Number of events written to `json`.
+    pub exported: usize,
+    /// Number of stored events dropped by redaction or unreadable.
+    pub skipped: usize,
 }
 
 impl TelemetryStorage {
@@ -73,6 +84,29 @@ impl TelemetryStorage {
         Ok(Self {
             conn: Mutex::new(conn),
         })
+    }
+
+    /// Open an existing telemetry database without creating anything.
+    ///
+    /// Returns `Ok(None)` when the file is absent. Never creates the file,
+    /// its parent directory, or the schema. With `read_only`, the connection
+    /// cannot write.
+    pub fn open_existing(db_path: PathBuf, read_only: bool) -> Result<Option<Self>> {
+        if !db_path.is_file() {
+            return Ok(None);
+        }
+
+        let flags = if read_only {
+            OpenFlags::SQLITE_OPEN_READ_ONLY
+        } else {
+            OpenFlags::SQLITE_OPEN_READ_WRITE
+        };
+        let conn = Connection::open_with_flags(&db_path, flags)
+            .context("Failed to open telemetry database")?;
+
+        Ok(Some(Self {
+            conn: Mutex::new(conn),
+        }))
     }
 
     /// Store a telemetry event
@@ -214,27 +248,45 @@ impl TelemetryStorage {
         Ok(())
     }
 
-    /// Export all events as JSON
+    /// Export all events as JSON, dropping any that fail redaction
     pub async fn export_json(&self) -> Result<String> {
+        Ok(self.export_redacted().await?.json)
+    }
+
+    /// Export events that pass redaction.
+    ///
+    /// Events that fail `validate_event`, or that cannot be parsed, are
+    /// counted in `skipped` and never written.
+    pub async fn export_redacted(&self) -> Result<ExportReport> {
         let conn = self.conn.lock().await;
 
         let mut stmt = conn
             .prepare("SELECT data FROM events ORDER BY timestamp ASC")
             .context("Failed to prepare export query")?;
 
-        let events: Vec<Event> = stmt
-            .query_map([], |row| {
-                let data: String = row.get(0)?;
-                Ok(data)
-            })?
-            .filter_map(|result| {
-                result
-                    .ok()
-                    .and_then(|data| serde_json::from_str(&data).ok())
-            })
+        let rows: Vec<String> = stmt
+            .query_map([], |row| row.get::<_, String>(0))?
+            .filter_map(|result| result.ok())
             .collect();
 
-        serde_json::to_string_pretty(&events).context("Failed to serialize events")
+        let mut events: Vec<Event> = Vec::new();
+        let mut skipped = 0usize;
+        for data in rows {
+            match serde_json::from_str::<Event>(&data) {
+                Ok(event) if super::redaction::validate_event(&event).is_ok() => {
+                    events.push(event);
+                }
+                _ => skipped += 1,
+            }
+        }
+
+        let exported = events.len();
+        let json = serde_json::to_string_pretty(&events).context("Failed to serialize events")?;
+        Ok(ExportReport {
+            json,
+            exported,
+            skipped,
+        })
     }
 }
 
@@ -343,5 +395,50 @@ mod tests {
         let json = storage.export_json().await.unwrap();
         assert!(json.contains("session_start"));
         assert!(json.contains("1.0.0"));
+    }
+
+    #[tokio::test]
+    async fn test_open_existing_absent_creates_nothing() {
+        let temp_dir = TempDir::new().unwrap();
+        let db_path = temp_dir.path().join("nested").join("events.db");
+
+        let opened = TelemetryStorage::open_existing(db_path.clone(), true).unwrap();
+        assert!(opened.is_none());
+        assert!(!db_path.exists());
+        assert!(!db_path.parent().unwrap().exists());
+    }
+
+    #[tokio::test]
+    async fn test_export_redacted_drops_path_bearing_events() {
+        let temp_dir = TempDir::new().unwrap();
+        let db_path = temp_dir.path().join("events.db");
+        let storage = TelemetryStorage::new(db_path).unwrap();
+
+        // Synthetic fixtures only: no real user paths or data.
+        let ok = Event::new(
+            SessionId::generate(),
+            EventType::SessionStart {
+                version: "1.5.0".to_string(),
+                platform: "linux".to_string(),
+                shell_type: "bash".to_string(),
+                backend_available: vec!["static".to_string()],
+            },
+        );
+        let leaky = Event::new(
+            SessionId::generate(),
+            EventType::BackendError {
+                backend: "/Users/fixture-user/private".to_string(),
+                error_category: "load_failed".to_string(),
+                recoverable: false,
+            },
+        );
+        storage.store_event(&ok).await.unwrap();
+        storage.store_event(&leaky).await.unwrap();
+
+        let report = storage.export_redacted().await.unwrap();
+        assert_eq!(report.exported, 1);
+        assert_eq!(report.skipped, 1);
+        assert!(!report.json.contains("fixture-user"));
+        assert!(report.json.contains("session_start"));
     }
 }

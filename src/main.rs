@@ -813,11 +813,11 @@ enum Commands {
         #[command(subcommand)]
         command: SkillSubcommand,
     },
-    // /// Manage telemetry data and settings
-    // Telemetry {
-    //     #[command(subcommand)]
-    //     command: caro::cli::telemetry::TelemetryCommands,
-    // },
+    /// Manage telemetry data and settings
+    Telemetry {
+        #[command(subcommand)]
+        command: caro::cli::telemetry::TelemetryCommands,
+    },
 }
 
 /// caro - Convert natural language to shell commands using local LLMs
@@ -3550,22 +3550,21 @@ async fn main() {
                 }
             }
         }
-        // NOTE: Telemetry subcommand disabled in v1.1.0-beta.1
-        // Some(Commands::Telemetry { command }) => {
-        //     let storage_path = dirs::data_dir()
-        //         .unwrap_or_else(|| std::env::current_dir().unwrap())
-        //         .join("caro")
-        //         .join("telemetry")
-        //         .join("events.db");
-        //
-        //     match caro::cli::telemetry::handle_telemetry(command, storage_path).await {
-        //         Ok(()) => process::exit(0),
-        //         Err(e) => {
-        //             eprintln!("Error: {}", e);
-        //             process::exit(1);
-        //         }
-        //     }
-        // }
+        Some(Commands::Telemetry { command }) => {
+            let storage_path = dirs::data_dir()
+                .unwrap_or_else(|| std::env::current_dir().unwrap())
+                .join("caro")
+                .join("telemetry")
+                .join("events.db");
+
+            match caro::cli::telemetry::handle_telemetry(command, storage_path).await {
+                Ok(()) => process::exit(0),
+                Err(e) => {
+                    eprintln!("Error: {}", e);
+                    process::exit(1);
+                }
+            }
+        }
         None => {
             // Continue to regular command generation
         }
@@ -3621,7 +3620,10 @@ async fn main() {
     // Session-scoped telemetry override: --no-telemetry disables telemetry
     // for this invocation only. We do NOT persist this to user_config — the
     // next invocation will use whatever the stored preference is.
-    let telemetry_enabled_for_session = user_config.telemetry.enabled && !cli.no_telemetry;
+    // CARO_TELEMETRY_ENABLED=false can only disable. It never opts in, and an
+    // explicit opt-out in config always wins.
+    let telemetry_env = std::env::var(caro::telemetry::config::ENV_TELEMETRY_ENABLED).ok();
+    let env_forces_off = caro::telemetry::config::env_disables(telemetry_env.as_deref());
 
     // Check for first-run consent
     // Skip interactive consent for non-human output formats (json, yaml)
@@ -3633,7 +3635,11 @@ async fn main() {
         .as_deref()
         .is_none_or(|format| format != "json" && format != "yaml");
 
-    if user_config.telemetry.first_run && is_interactive_output && !cli.no_telemetry {
+    if user_config.telemetry.first_run
+        && is_interactive_output
+        && !cli.no_telemetry
+        && !env_forces_off
+    {
         // Prompt user for consent
         let consent = caro::telemetry::consent::prompt_consent();
 
@@ -3665,8 +3671,20 @@ async fn main() {
         }
     }
 
-    // Create telemetry storage and collector (optional, don't fail if it errors)
-    if let Ok(telemetry_storage) = caro::TelemetryStorage::new(telemetry_storage_path) {
+    // Resolve AFTER the consent block, so the user's answer takes effect in
+    // this same invocation. Computing it earlier let a "No" answer still
+    // collect when the stored config was true.
+    let telemetry_enabled_for_session = caro::telemetry::config::resolve_enabled(
+        user_config.telemetry.enabled,
+        cli.no_telemetry,
+        telemetry_env.as_deref(),
+    );
+
+    // Create telemetry storage and collector only when telemetry is active.
+    // When disabled, no database, directory, uploader or global hook is created.
+    if !telemetry_enabled_for_session {
+        tracing::debug!("Telemetry disabled for this invocation; no storage created");
+    } else if let Ok(telemetry_storage) = caro::TelemetryStorage::new(telemetry_storage_path) {
         let telemetry_storage = std::sync::Arc::new(telemetry_storage);
         let telemetry_collector = std::sync::Arc::new(caro::TelemetryCollector::new(
             telemetry_storage.clone(),

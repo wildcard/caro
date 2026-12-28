@@ -127,6 +127,29 @@ impl std::str::FromStr for TelemetryLevel {
     }
 }
 
+/// Environment variable that can only turn telemetry off.
+pub const ENV_TELEMETRY_ENABLED: &str = "CARO_TELEMETRY_ENABLED";
+
+/// True when `CARO_TELEMETRY_ENABLED` asks for collection to be off.
+///
+/// Only false-like values disable. Any other value, including "true", is
+/// ignored, so the environment can never opt a user in.
+pub fn env_disables(value: Option<&str>) -> bool {
+    matches!(
+        value.map(|v| v.trim().to_ascii_lowercase()).as_deref(),
+        Some("false" | "0" | "off" | "no")
+    )
+}
+
+/// Decide whether telemetry is active for this invocation.
+///
+/// - An explicit opt-out in config (`enabled = false`) always wins.
+/// - `--no-telemetry` disables for this invocation only.
+/// - `CARO_TELEMETRY_ENABLED=false` disables. It never enables.
+pub fn resolve_enabled(config_enabled: bool, no_telemetry_flag: bool, env: Option<&str>) -> bool {
+    config_enabled && !no_telemetry_flag && !env_disables(env)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -196,5 +219,35 @@ mod tests {
         assert_eq!(deserialized.enabled, config.enabled);
         assert_eq!(deserialized.level, config.level);
         assert_eq!(deserialized.air_gapped, config.air_gapped);
+    }
+
+    #[test]
+    fn env_disables_accepts_false_like_values_only() {
+        for v in ["false", "FALSE", " 0 ", "off", "no"] {
+            assert!(env_disables(Some(v)), "{v:?} should disable");
+        }
+        for v in ["true", "1", "yes", "maybe", ""] {
+            assert!(!env_disables(Some(v)), "{v:?} must not disable");
+        }
+        assert!(!env_disables(None));
+    }
+
+    #[test]
+    fn env_true_never_opts_in() {
+        // Config says off: env cannot turn collection on.
+        assert!(!resolve_enabled(false, false, Some("true")));
+        assert!(!resolve_enabled(false, false, None));
+    }
+
+    #[test]
+    fn env_false_overrides_config_on() {
+        assert!(!resolve_enabled(true, false, Some("false")));
+        assert!(resolve_enabled(true, false, None));
+    }
+
+    #[test]
+    fn explicit_opt_out_flag_wins() {
+        assert!(!resolve_enabled(true, true, None));
+        assert!(!resolve_enabled(true, true, Some("true")));
     }
 }

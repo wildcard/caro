@@ -3,6 +3,10 @@
 use colored::*;
 use dialoguer::{theme::ColorfulTheme, Confirm};
 
+/// Answer used when the user presses Enter at the first-run prompt.
+/// Collection is opt-in: the default is No.
+pub const CONSENT_DEFAULT: bool = false;
+
 /// Prompt user for telemetry consent on first run
 ///
 /// Displays a clear explanation of:
@@ -53,7 +57,7 @@ pub fn prompt_consent() -> bool {
 
     Confirm::with_theme(&ColorfulTheme::default())
         .with_prompt("Enable telemetry to help improve Caro?")
-        .default(true)
+        .default(CONSENT_DEFAULT)
         .interact()
         .unwrap_or(false)
 }
@@ -96,5 +100,11 @@ mod tests {
         // (Can't actually test interactive prompt in unit tests)
         show_disabled_message();
         show_enabled_message();
+    }
+
+    #[test]
+    fn consent_default_is_opt_out() {
+        // Pressing Enter at the first-run prompt must NOT enable collection.
+        assert!(!std::hint::black_box(CONSENT_DEFAULT));
     }
 }
