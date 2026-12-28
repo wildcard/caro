@@ -1,25 +1,25 @@
 # v2.0.0 Release State
 
-**Last Updated**: 2026-12-21 (weekly planning agent run)
+**Last Updated**: 2026-12-28 (weekly planning agent run)
 **Routine ID**: `trig_01KTFtDwFfs4xHiJ2JVbCgEV`
 **Schedule**: Every Monday at 09:00 AM PDT (16:00 UTC)
 **Manage at**: https://claude.ai/code/routines/trig_01KTFtDwFfs4xHiJ2JVbCgEV
 
 ## Current Status
 
-**Completion**: 59.2% (29/49 milestone items: 20 open, 29 closed; prior record 21 open, 50 total).
+**Completion**: 58.0% (29/50 milestone items: 21 open, 29 closed).
 **Core feature completion**: 0% (0/5 gantt features implemented)
 **Open blockers**: 2 (Gate 1 transcripts; target date reset)
-**Target release**: June 30, 2026 → **167 DAYS OVERDUE**
+**Target release**: June 30, 2026 → **181 DAYS OVERDUE**
 **Status**: BLOCKED — requires target date reset (owner input)
-**Merges since 2026-11-02**: none. `main` head is aa1b0e6 (#1740), unchanged since 2026-11-02.
+**Merges since 2026-11-02**: none. `main` head is aa1b0e6 (#1740).
 
 ## Blockers
 
 1. **Validation discipline (CRITICAL)** — All 5 core features need 20 user interviews each;
    current count is 0/20 across all five features (`docs/discovery/transcripts/` still holds only README.md).
-2. **Target date reset pending** — v2.0.0 target (June 30, 2026) has passed. Decision D1
-   default is Q4 2026; extend to Q1 2027 if discovery has not started. Owner input needed.
+2. **Target date reset pending** — June 30, 2026 has passed. Decision D1 default is Q4 2026,
+   or Q1 2027 if discovery has not started (it has not). Owner input needed.
 
 ## Core Feature Issues
 
@@ -35,14 +35,15 @@
 
 1. Begin user discovery for Self-Healing (#1151) — run `caro.discovery` skill, 20 interviews
 2. Begin user discovery for Local Context Indexing (#1152)
-3. Reset the v2.0.0 target date (D1 default: Q4 2026; extend to Q1 2027 if discovery not started)
+3. Reset the v2.0.0 target date (recommended: Q1 2027)
 
 ## Open Housekeeping
 
-- PR #1769 ("chore(v2.0.0): weekly planning report 2026-11-16") is still open, from the
-  pre-state-storage flow (CONTRACT.md §5). Owner to close.
-- Eval regression seen 2026-12-14 and 2026-12-21: `cargo test --test evaluation` exit 1, 23 of 101 failed. Not yet investigated.
-  Not yet investigated.
+- Superseded report PRs still open: #1694, #1725, #1745, #1769. Recommend closing. All have an
+  `[agent]` note except #1769, left alone so its stale timer can close it (about 2027-01-01).
+- Evaluation: 78/101 pass at aa1b0e6. NOT a regression: the harness prints "Regressions detected"
+  below a fixed 95% pass rate (#1846). CI Evaluation passed on this commit. Compare the pass rate
+  with the previous report before calling anything a regression.
 
 ## Weekly Reports
 
@@ -57,6 +58,7 @@
 | 2026-12-07 | `state/weekly-planning/2026-12-07-weekly-demo.md` | n/a (state, no PR) |
 | 2026-12-14 | `state/weekly-planning/2026-12-14-weekly-demo.md` | n/a (state, no PR) |
 | 2026-12-21 | `state/weekly-planning/2026-12-21-weekly-demo.md` | n/a (state, no PR) |
+| 2026-12-28 | `state/weekly-planning/2026-12-28-weekly-demo.md` | n/a (state, no PR) |
 
 ## Notes
 
