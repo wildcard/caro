@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-27
+**Last updated**: 2026-12-28
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -26,6 +26,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-25 | PASS (aa1b0e6, debug build embedded-cpu 1m 01s, rc 0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`ls -la`, rc 0, isolated HOME, telemetry disabled via `caro config set`) | First attempt used a wrong telemetry config path, so the dry-run hit the consent prompt (my setup error, not a finding); rerun clean |
 | 2026-12-26 | PASS (aa1b0e6, debug build embedded-cpu 55s, rc 0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model cached) | FLAKE (no output for 180 s, killed by timeout rc 124; no model cached; see FLAKE-001 and #1440) | Ran without the isolated-HOME setup, so the dry-run stalled on the model path, not telemetry |
 | 2026-12-27 | PASS (aa1b0e6, debug build embedded-cpu 1m 09s, rc 0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`ls -la`, rc 0, `</dev/null`, isolated HOME, telemetry off) | Same prompt with an open stdin pipe: no output, rc 124, 2 of 2; main thread blocked in `read(0)` (#1723). This is the likely cause of the 2026-12-26 FLAKE, not FLAKE-001 |
+| 2026-12-28 | PASS (aa1b0e6, debug build embedded-cpu 42s, rc 0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`ls -la`, rc 0, `</dev/null`, isolated HOME, telemetry off) | FLAKE-001 not triggered |
 | 2026-05-23 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 reproduced (2nd total, 16-day gap; 7-day window clean); new --edit flag present |
 | 2026-05-24 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; v1.4.0 confirmed shipped |
 | 2026-05-25 | PASS | PASS (1.4.0) | PASS | PASS | FLAKE | FLAKE-001 2nd occurrence; #1044 verified closed; Slot B revealed P1 regression (#1169) |
@@ -159,7 +160,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 32 | `caro doctor` advisory content accuracy | cli | 2026-11-30 | PASS | — |
 | 33 | `caro ai` decision gates (clarification, Jev gap, constrained decoding) (#1459) | ai | 2026-12-27 | FAIL (known, unchanged at aa1b0e6: `ai --once` prints a clarification as `Error: backend error: …`, exit 1. Main path PASS: plain, JSON and YAML give the typed question, exit 0. `clarification_gate_contract` 2/2 and 58 gate lib tests PASS) | [#1792](https://github.com/wildcard/caro/issues/1792) (open, matched, no new evidence); question text is the CPU stub [#1269](https://github.com/wildcard/caro/issues/1269) |
 | 34 | Executor timeout / guard hooks / loop budget enforcement (#1470) | cli | 2026-11-29 | PASS (per the run: executor timeout lib tests, guard-hooks and loop harness tests, and a live PreToolUse hook check on `main`) | — |
-| 35 | `caro export` platform runbook writer (new in v1.5.0) | cli | 2026-11-28 | PASS (no-lock, missing task, unknown platform and no-variant platform errors OK; default path and `-o` with a new parent dir OK per the run; body has the known mock `echo` steps and `caro upgrade` header; no safety re-check of lock commands, same class as #1784) | [#1777](https://github.com/wildcard/caro/issues/1777), [#1778](https://github.com/wildcard/caro/issues/1778), [#1784](https://github.com/wildcard/caro/issues/1784) |
+| 35 | `caro export` platform runbook writer (new in v1.5.0) | cli | 2026-12-28 | FAIL (2026-12-28 at aa1b0e6: after a `DO` line edit, `export` and `run --dry-run` use the old lock with no warning; `why` says HardRegen. No-lock, unknown task/platform, no-variant and directory `-o` errors OK; `-o` with a new parent dir OK) | [#1845](https://github.com/wildcard/caro/issues/1845) (new, P2); [#1777](https://github.com/wildcard/caro/issues/1777), [#1778](https://github.com/wildcard/caro/issues/1778), [#1784](https://github.com/wildcard/caro/issues/1784) |
 | 36 | `caro guard test / setup` (spec 011, new after v1.5.0) | safety | 2026-11-30 | PARTIAL (test ok: `curl … \ | sh` deny rc=2, `ls -la` none rc=0; setup and audit not run) |
 
 ---
@@ -244,6 +245,7 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 | [#1806](https://github.com/wildcard/caro/issues/1806) | `caro check` uses the task grammar on a Carofile, rejecting `USE`/`JOB` that `caro jobs` accepts | cli | 2026-12-03 | open |
 | [#1834](https://github.com/wildcard/caro/issues/1834) | Static matcher Pattern 34 (`static_matcher.rs:670`) hardcodes `*.txt` for "count lines in all <type> files" | cli | 2026-12-22 | open |
 | [#1836](https://github.com/wildcard/caro/issues/1836) | `caro do <unknown> --dry-run` exit code (job dispatch fallback) | cli | 2026-12-23 | open |
+| [#1845](https://github.com/wildcard/caro/issues/1845) | `caro run` / `export` ignore `intent_hash` after a task edit | cli | 2026-12-28 | open |
 
 ---
 
@@ -281,3 +283,4 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 - **2026-12-09**: exercised #3 (PASS) in an isolated HOME: `y` answer persisted (`enabled = true`, no re-prompt); EOF answer persisted as declined (no re-prompt); Ctrl-C aborted with SIGINT, wrote no config, re-prompted next run. Next Slot C candidate: #11 (`caro ai --continue-session`, last tested 2026-10-19; known blocker #1269). #1 is covered by Slot A. #20 stays untestable (ollama not installed).
 - **2026-12-21**: exercised #24 (FAIL, existing #1782, same symptom at aa1b0e6; repo-root install OK). Slot A PASS, Slot B none (0 merges since 2026-11-02). Next Slot C candidate: #19 (embedded model command quality, last tested 2026-11-24; tie with #23 at the same date, lowest # first). #20 (Ollama) stays untestable (binary absent).
 - **2026-12-27**: exercised #33 (FAIL, existing #1792). Next Slot C candidate: #35 (`caro export`, last tested 2026-11-28), then #34 (2026-11-29). #20 (Ollama) stays untestable (binary absent); #1 is covered by Slot A. Always run `caro` with `</dev/null`, or #1723 looks like FLAKE-001.
+- **2026-12-28**: exercised #35 (FAIL, new #1845). Next Slot C candidate: #34 (executor timeout / guard hooks / loop budget, last tested 2026-11-29). Then #2, #14, #32 and #36 (all 2026-11-30, lowest # first). #20 (Ollama) stays untestable (binary absent).
