@@ -3,6 +3,17 @@
 > One-line-per-night journal maintained by the **caro-integrator** agent.
 > Newest entries on top. Append, don't overwrite.
 
+## 2026-12-28 (23:00 fire) -- coding-agent guides name flags that do not exist (#1848)
+
+- **Delta:** `origin/main` `aa1b0e61` and crates.io `1.5.0` unchanged. Heads of #1390, #1598, #1738, #1754 unchanged. No rerun of old rows.
+- **New surface:** `docs/coding-agents/`. `--validate` (13 guides), `--json` (3), `--watch` (1) do not exist; `--execute "<command>"` (12) is misused. Filed #1848 (P1, fp:caro-integrator/coding-agent-docs-nonexistent-flags). Label `P1`.
+- **Not a finding:** `"executed": true` on a dry run is intended since #1532 (#1217).
+- **No PR:** the routine status log records a hold on new PRs (queue-implementer: "Kobi restated the freeze 12-28"), and #1390 edits 10 of the same files.
+- **Not tested:** other keys and config formats in those guides; the third-party tools themselves. Oldest matrix row is `caro-shell` (12-04), unchanged binary.
+- **Next pass should:** check #1848, #1390 and #1839 for changes before any rerun.
+
+---
+
 ## 2026-12-27 (23:00 fire) -- Claude backend tested with `remote-backends`; no new issue or PR
 
 - **Delta:** `origin/main` `aa1b0e61` and crates.io `1.5.0` unchanged. New issue #1844 (CI `pull_request_target`, not an integration).
