@@ -4224,3 +4224,14 @@ After committing the partial-pass log above, I rebuilt with default features (`c
 - **Noted, not filed**: `caro export <name> -o tasks/<name>.caro` overwrites the task source with no warning (rc 0). The path is explicit, as with other `-o` flags.
 - **Flakes**: none observed.
 - **Next Slot C candidate**: #34 (last tested 2026-11-29).
+
+## 2026-12-29 (caro-qa-agent, scheduled daily rotation)
+
+- **Preflight**: checkout at `aa1b0e6`; `cargo`, `gh`, `node`, `bin/routine-status` present; REST reads, search and issue create work. `shellcheck` absent (not used here).
+- **State**: all four `qa-*` files restored with `state get qa-rotation <file>` (rc 0 each).
+- **Slot A (PASS)**: debug build `embedded-cpu` 49 s. `--version` rc 0 (`caro 1.5.0 (aa1b0e6 2026-11-02)`). `--help` rc 0 (118 lines). `doctor` rc 0 (no model, Ollama absent). `--dry-run "list files in current directory"` gave `ls -la`, rc 0 (isolated HOME, telemetry off, `</dev/null`).
+- **Slot B (none)**: newest merge is #1740 (2026-11-02), which is `origin/main` `aa1b0e6`.
+- **Slot C #34 (PASS)**: `cargo test --lib execution::` 16/16; `--test e2e_guard` 28/28; `tests/harness/*.test.sh` all rc 0 (loop 11/0, routine-status 69/0, session-start 7/0, tracked outputs 14/0). `caro guard` denied `rm -rf /` in enforce mode from a text payload and logged only in shadow mode. `block-main-commits.sh` gave rc 2 on `main` and rc 0 on a feature branch.
+- **New**: [#1849](https://github.com/wildcard/caro/issues/1849), P3: `PreCompact` hook exits 1, no handoff. Validator accepted the report.
+- **Flakes**: none observed.
+- **Next Slot C candidate**: #2 (last tested 2026-11-30).
