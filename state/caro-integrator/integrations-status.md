@@ -3,7 +3,9 @@
 > Living matrix maintained by the **caro-integrator** nightly agent.
 > Updated every nightly pass (cron `0 23 * * *`).
 >
-> **Last updated:** 2026-12-27 — Claude row tested with `remote-backends`; default model ID is wrong (fix in PR #1390). Website OpenRouter row is stale (fix in PR #1738).
+> **Last updated:** 2026-12-28 — `docs/coding-agents/` guides name `caro` flags that do not exist (#1848).
+>
+> **Previous:** 2026-12-27 — Claude row tested with `remote-backends`; default model ID is wrong (fix in PR #1390). Website OpenRouter row is stale (fix in PR #1738).
 >
 > **Previous:** 2026-12-26 — first test of published 1.5.0 built with `remote-backends`. `--model-name` is ignored for Ollama, vLLM and Exo (#1843); OpenRouter and Grok honor it. Fix exists in PR #1598.
 >
@@ -124,6 +126,7 @@
 |---|---|---|---|---|
 | `website/src/data/integrations.ts` | ⚠️ partial | 2026-12-27 | #1116, #1662 | 2026-12-27: MLX snippet still prints `kill PID` (published 1.5.0). Ollama snippet gives the described config error. Live page still lists OpenRouter as Planned, but 1.5.0 ships it behind `remote-backends`; open PR #1738 corrects that row. #1657 fixed on `main` by #1689: Claude/Ollama entries describe the 1.5.0 `requires the 'remote-backends' feature` error, Ollama snippet uses `--model-name` ✓ (`caro --backend ollama --model-name qwen2.5-coder:7b --dry-run …` → config error, exit 1, as described). Open gap: MLX row snippet `caro --backend embedded "kill the process on port 3000"` → literal `kill PID` (tracked in #1116 / #1662). Open PR #1738 also edits this file |
 | `website/src/pages/integrations/index.astro` | ✅ working | 2026-12-27 | — | 2026-12-27: `https://caro.sh/integrations` HTTP 200; `remote-backends` copy present. `curl -s -o /dev/null -w "%{http_code}" https://caro.sh/integrations` → 200; `remote-backends` (×8) and `model-name` copy both present (#1657 fix still live) |
+| `docs/coding-agents/` guides | ❌ broken | 2026-12-28 | ✓ VERIFIED published 1.5.0, macOS 26.5.1 arm64: `--validate`, `--json`, `--watch` each exit 2 (`unexpected argument`). `--execute "<command>"` treats the string as a request (`-p "make clean"` refused, exit 1; `--execute` itself not run). `caro guard --harness generic` replacement: `rm -rf /` deny exit 2, `ls -la` none exit 0. | #1848 | First time in this matrix. PR #1390 edits 10 of these guides. No fix PR: hold on new PRs. |
 | README "Use caro from your agent" section | ✅ working | 2026-12-04 | — | 2026-12-04: same flags re-run on published 1.5.0, same result. 2026-12-01: same flags re-run on fresh published 1.5.0 → valid JSON, `"output_format": "Json"`, `"dry_run": true`, exit 0. `remove old log files` output still wrong (#1662). Open PR #1738 (Gemini retirement + README/website alignment) still `MERGEABLE`/`CLEAN`, unmerged |
 | `.github/first-time-issues/06-mcp-claude-code-integration.md` | 🚫 reference only | — | — | Spec doc; not a runtime surface |
 
