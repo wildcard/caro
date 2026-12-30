@@ -41,6 +41,7 @@ Active bugs filed by caro-qa-agent requiring investigation and fixes.
 | [#1834](https://github.com/wildcard/caro/issues/1834) | P2 | static-matcher | `count lines in all python files` returns `wc $(find . -name '*.txt')` (Pattern 34 hardcodes `*.txt`) | open | 2026-12-22 |
 | [#1836](https://github.com/wildcard/caro/issues/1836) | P2 | cli | `caro do <unknown> --dry-run` exits 0 with a plan; the real run exits 1 `could not find task` | open | 2026-12-23 |
 | [#1849](https://github.com/wildcard/caro/issues/1849) | P3 | harness | `PreCompact` continuity hook exits 1 and never writes a handoff: the bundled `transcript-parser` CLI block runs before `main()` | open | 2026-12-29 |
+| [#1850](https://github.com/wildcard/caro/issues/1850) | P2 | cli | Static matcher turns "larger than 500MB" (also 150MB, 250MB, 50GB) into `-size +50M` with confidence 1.00 | open | 2026-12-30 |
 | [#1840](https://github.com/wildcard/caro/issues/1840) | P2 | install | `install.sh` with cargo on PATH installs outside `CARO_INSTALL_DIR`, reports success, and `caro` is not on the configured PATH | open | 2026-12-24 |
 | [#1834](https://github.com/wildcard/caro/issues/1834) | P2 | cli | Static matcher Pattern 34 hardcodes `*.txt` for "count lines in all <type> files" (`wc $(find . -name '*.txt')` for a Python prompt) | open | 2026-12-22 |
 | [#1760](https://github.com/wildcard/caro/issues/1760) | P1 | ai | `caro ai --once` answers "What exactly should be deleted?" for every prompt; reproduced on aa1b0e6 on 2026-12-10 (matched, not filed by this run) | open | (earlier filing) |
