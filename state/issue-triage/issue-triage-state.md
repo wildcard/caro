@@ -1,7 +1,9 @@
-last_run: 2026-12-29
-highest_issue_seen: 1849
-note_cursor: max non-PR issue number is 1849 (created 2026-12-29T14:11:38Z). Run 2026-12-29 triaged #1848 and #1849 above prior cursor 1846 (#1847 is a PR).
+last_run: 2026-12-30
+highest_issue_seen: 1850
+note_cursor: max non-PR issue number is 1850 (created 2026-12-30T14:12:28Z). Run 2026-12-30 triaged #1850 above prior cursor 1849.
 triaged:
+- #1850 | Medium, Bug | static matcher turns "larger than 500MB" (150MB, 250MB, 50GB) into -size +50M. Source check at aa1b0e6: size regex at src/backends/static_matcher.rs Pattern 8 has no word boundary after 50; binary not run by triage. Validator passed (comment 8223580858); exact headings and numbered steps present. No duplicate (searched fp, "-size", "50M", "larger than MB"; related #1797, #1117). Draft PR #1663 (mergeable) has a test that rejects +50M for 500MB; it declines, and whether +500M is then produced is not verified. Body also reports "large files over 2GB" -> +100M (Pattern 44), tracked only inside #1850. Owner next: static matcher owner.
+- #1838 note 2026-12-30: owner comment 8197068686 (2026-12-29T19:20:32Z) accepts adding a partial-output regression; homepage/README path stays tracked there. Label unchanged.
 - #1848 | High, Bug (docs/integration) | 13 guides in docs/coding-agents use --validate, a flag the CLI lacks, as the pre-run safety check (13 files confirmed by grep at aa1b0e6; exit 2 is from the issue, not re-run). Duplicate evidence: none (fp matched only itself; searched flag name and title; related #1597, #1723, open PR #1390 edits 10 of the same guides). Validator skipped (no run result; no awaiting-response). Body has a Reproduction console block and version/OS, no template headings or numbered steps, so a body edit would likely flag it; watch. Owner next: docs/coding-agents owner.
 - #1849 | Low, Bug (developer tooling) | PreCompact hook exits 1, no handoff. Reproduced by triage at aa1b0e6 with a temp project dir (rc=1, only ledgers/ present). Template headings present, validator passed. Duplicate evidence: none (fp, "PreCompact", "handoff" searches matched only itself). Owner next: .claude/hooks owner.
 - #1838 note 2026-12-29: PR #1812 changes only website installation.astro and its test; its body says the homepage form is unchanged. It does not fix the README or homepage commands in #1838.
@@ -24,6 +26,7 @@ verified:
 resolved_mismatches:
 - #792 | VALIDATOR_MISMATCH cleared 2026-12-22 (bug and awaiting-response labels gone). Remaining gap: needs-triage on an epic (owner action).
 mismatches:
+- (re-checked 2026-12-30: #1843 unchanged since 2026-12-27; #1838 body still has no ### headings; awaiting-response still set on both)
 - (re-checked 2026-12-29: #1843 unchanged; #1838 has a new external comment 8181628280 (2026-12-29T09:55:53Z) asking the #1812 test to cover partial output before a failed download, on the README and homepage forms; awaiting-response still set on both)
 - (re-checked 2026-12-28: #1843 and #1838 unchanged, awaiting-response still set)
 - #1843 | VALIDATOR_MISMATCH (opened 2026-12-27). Awaiting-response is set. Issue https://github.com/wildcard/caro/issues/1843 ; bot comment https://github.com/wildcard/caro/issues/1843#issuecomment-8113739029 (2026-12-27T06:21:30Z) lists "Missing exact command" and "Missing reproduction steps". Reason: the install command and the full caro command with output are in code blocks under "## Evidence", not under ### Exact Command, so the command is present. Version, OS/arch, backend and actual-vs-given model table are present. Real gap: no numbered steps, no Rust version, OS version or shell; the stub is described but its code is not included. Do not re-ask the reporter for the command. Owner decides on the label.
