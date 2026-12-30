@@ -4235,3 +4235,14 @@ After committing the partial-pass log above, I rebuilt with default features (`c
 - **New**: [#1849](https://github.com/wildcard/caro/issues/1849), P3: `PreCompact` hook exits 1, no handoff. Validator accepted the report.
 - **Flakes**: none observed.
 - **Next Slot C candidate**: #2 (last tested 2026-11-30).
+
+## 2026-12-30 (caro-qa-agent, scheduled daily rotation)
+
+- **Preflight**: checkout at `aa1b0e6`; `cargo`, `gh`, `jq`, `python3`, `bin/routine-status` present; REST reads, search and issue create work. `shellcheck` absent (not used here).
+- **State**: all four `qa-*` files restored with `state get qa-rotation <file>` (rc 0 each).
+- **Slot A (PASS)**: debug build `embedded-cpu` 60 s. `--version` rc 0 (`caro 1.5.0 (aa1b0e6 2026-11-02)`). `--help` rc 0. `doctor` rc 0 (no model, Ollama absent). `--dry-run "list files in current directory"` gave `ls -la`, rc 0 (isolated HOME, `</dev/null`).
+- **Slot B (none)**: newest merge is #1740 (2026-11-02), which is `origin/main` `aa1b0e6`.
+- **Slot C #2 (FAIL, new)**: [#1850](https://github.com/wildcard/caro/issues/1850), P2. Size threshold rewritten to `+50M`. Validator accepted the report. #1797 and #1834 still reproduce (no new comment).
+- **Noted, not filed**: `find large files over 2GB` gives `+100M` (recorded in #1850). `show disk usage of /var/log` gives `df -h` (path dropped, #1797 class). `caro list files` is existing #1550.
+- **Flakes**: none observed.
+- **Next Slot C candidate**: #14 (last tested 2026-11-30).
