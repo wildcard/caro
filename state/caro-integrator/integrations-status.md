@@ -3,7 +3,9 @@
 > Living matrix maintained by the **caro-integrator** nightly agent.
 > Updated every nightly pass (cron `0 23 * * *`).
 >
-> **Last updated:** 2026-12-28 — `docs/coding-agents/` guides name `caro` flags that do not exist (#1848).
+> **Last updated:** 2026-12-29 — first run of the OpenCode `caro-guard.ts` plugin hook against published 1.5.0.
+>
+> **Previous:** 2026-12-28 — `docs/coding-agents/` guides name `caro` flags that do not exist (#1848).
 >
 > **Previous:** 2026-12-27 — Claude row tested with `remote-backends`; default model ID is wrong (fix in PR #1390). Website OpenRouter row is stale (fix in PR #1738).
 >
@@ -99,7 +101,7 @@
 | Continue (continue.dev) | ⏳ not-yet | — | OpenAI shim snippet | — | Satisfied by OpenAI shim |
 | Aider | ⏳ not-yet | — | OpenAI shim snippet | — | Satisfied by OpenAI shim |
 | Tabby (self-hosted) | ⏳ not-yet | — | OpenAI shim snippet | — | Satisfied by OpenAI shim |
-| opencode | 🧪 guard only | 2026-12-06 | 2026-12-02: ✓ VERIFIED published 1.5.0, same result. ✓ VERIFIED published 1.5.0: `{"command":"rm -rf /"}` → `caro guard --harness opencode --mode enforce` → `verdict: deny`, exit 2; `ls` → `verdict: none`, exit 0. Plugin `integrations/opencode/caro-guard.ts` | TBD | sst/opencode; generation still awaits MCP/shim |
+| opencode | 🧪 guard only | 2026-12-29 | 2026-12-29: published 1.5.0, plugin from `main` aa1b0e61 driven by a test harness (bun 1.3.5 and node 22.22.3, macOS 26.5.1 arm64). PASS: enforce blocks Critical and High; shadow only logs; non-bash ignored; missing `caro` warns and passes; hung guard blocks in enforce after 10 s. NOT_TESTED inside a real OpenCode (not installed). 2026-12-02: ✓ VERIFIED published 1.5.0, same result. ✓ VERIFIED published 1.5.0: `{"command":"rm -rf /"}` → `caro guard --harness opencode --mode enforce` → `verdict: deny`, exit 2; `ls` → `verdict: none`, exit 0. Plugin `integrations/opencode/caro-guard.ts` | TBD | sst/opencode; generation still awaits MCP/shim |
 | crush | ⏳ not-yet | — | MCP or OpenAI shim | #789 (related) | Charm.sh ecosystem |
 | droid | ⏳ not-yet | — | MCP or OpenAI shim | #1841 | Guard adapter research on #1841; no adapter exists. |
 | Kiro (AWS) | ⏳ not-yet | — | MCP or hooks | — | Added 2026-11-23 from one secondary source (agentic-coding landscape post, 2026-11-03); confirm CLI surface before filing |
