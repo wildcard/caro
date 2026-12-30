@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-29
+**Last updated**: 2026-12-30
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -118,6 +118,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-21 | PASS (aa1b0e6, debug build embedded-cpu 66s, BUILD_RC=0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`</dev/null`, `ls -la`, rc 0; isolated HOME). Open-stdin hang not exercised this run | — (#1723 open, no new evidence) |
 | 2026-12-22 | PASS (aa1b0e6, debug build embedded-cpu 56s, BUILD_RC=0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`ls -la`, rc 0, isolated HOME with telemetry.enabled=false in config). Fresh HOME hits the telemetry consent prompt (rc 101 with stdin closed); a piped `n` made it read the answer as the query (`What exactly should be deleted?`), a harness artifact. FLAKE-001 not triggered | [#1834](https://github.com/wildcard/caro/issues/1834) (new, static matcher `*.txt` for "count lines in all python files") |
 | 2026-12-23 | PASS | PASS (1.5.0) | PASS | PASS | PASS | Release build embedded-cpu rc 0; `--dry-run "list files in current directory"` gave `ls -la` (static matcher); isolated HOME, telemetry off; FLAKE-001 not triggered |
+| 2026-12-30 | PASS (aa1b0e6, debug build embedded-cpu 60s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 (isolated HOME, `</dev/null`) |
 
 ---
 
@@ -128,7 +129,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | # | Surface | Domain | Last tested | Result | Linked issue(s) |
 |---|---------|--------|-------------|--------|-----------------|
 | 1 | CLI smoke (build, --version, --help, doctor) | cli | 2026-10-11 | PASS | — |
-| 2 | `caro -p "..." --dry-run` command generation | cli | 2026-11-30 | FAIL (the static matcher drops the path and count for one pattern; non-static prompts hit the CPU stub) | [#1797](https://github.com/wildcard/caro/issues/1797); [#1269](https://github.com/wildcard/caro/issues/1269) |
+| 2 | `caro -p "..." --dry-run` command generation | cli | 2026-12-30 | FAIL (2026-12-30 at aa1b0e6: "larger than 500MB", 150MB, 250MB, 50GB all give `-size +50M` [#1850]; #1797 and #1834 still reproduce) | [#1850](https://github.com/wildcard/caro/issues/1850); [#1797](https://github.com/wildcard/caro/issues/1797); [#1834](https://github.com/wildcard/caro/issues/1834); [#1269](https://github.com/wildcard/caro/issues/1269) |
 | 3 | Telemetry consent persistence across invocations | cli | 2026-12-09 | PASS (y persists enabled=true; EOF persists enabled=false; Ctrl-C aborts without writing config and re-prompts) | — |
 | 4 | `caro shell-init bash/zsh/fish` | shell-integration | 2026-12-01 | PASS | — |
 | 5 | `caro init` setup wizard (--minimal, --force) | cli | 2026-12-02 | FAIL (bare `caro init` on a fresh install never reaches the interactive wizard — the telemetry first-run consent writes `config.toml` first, so `needs_setup()` is already false; `--minimal` and `--force` themselves work as documented) | [#1805](https://github.com/wildcard/caro/issues/1805) |
@@ -247,6 +248,7 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 | [#1834](https://github.com/wildcard/caro/issues/1834) | Static matcher Pattern 34 (`static_matcher.rs:670`) hardcodes `*.txt` for "count lines in all <type> files" | cli | 2026-12-22 | open |
 | [#1836](https://github.com/wildcard/caro/issues/1836) | `caro do <unknown> --dry-run` exit code (job dispatch fallback) | cli | 2026-12-23 | open |
 | [#1845](https://github.com/wildcard/caro/issues/1845) | `caro run` / `export` ignore `intent_hash` after a task edit | cli | 2026-12-28 | open |
+| [#1850](https://github.com/wildcard/caro/issues/1850) | Static matcher 50MB pattern has no word boundary and shadows the 500MB pattern | cli | 2026-12-30 | open |
 
 ---
 
@@ -286,3 +288,5 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 - **2026-12-27**: exercised #33 (FAIL, existing #1792). Next Slot C candidate: #35 (`caro export`, last tested 2026-11-28), then #34 (2026-11-29). #20 (Ollama) stays untestable (binary absent); #1 is covered by Slot A. Always run `caro` with `</dev/null`, or #1723 looks like FLAKE-001.
 - **2026-12-28**: exercised #35 (FAIL, new #1845). Next Slot C candidate: #34 (executor timeout / guard hooks / loop budget, last tested 2026-11-29). Then #2, #14, #32 and #36 (all 2026-11-30, lowest # first). #20 (Ollama) stays untestable (binary absent).
 - **2026-12-29**: exercised #34 (PASS); filed #1849 (PreCompact hook, P3). Next Slot C candidate: #2 (`caro -p ... --dry-run`), then #14, #32, #36 (all 2026-11-30, lowest # first). #20 (Ollama) stays untestable (binary absent).
+
+- **2026-12-30**: exercised #2 (FAIL, new #1850). Next Slot C candidate: #14 (`config get/set/show/reset`), then #32 and #36 (all 2026-11-30, lowest # first). #20 (Ollama) stays untestable (binary absent).
