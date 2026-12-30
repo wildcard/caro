@@ -3,6 +3,13 @@
 > One-line-per-night journal maintained by the **caro-integrator** agent.
 > Newest entries on top. Append, don't overwrite.
 
+## 2026-12-29 (23:00 local fire) — OpenCode guard plugin run for the first time
+
+- **Inputs:** crates.io 1.5.0 = installed; `origin/main` aa1b0e61; no merges since 2026-12-24. Unchanged rows not rerun.
+- **PASS:** `integrations/opencode/caro-guard.ts` hook, Critical, High, shadow, non-bash, missing binary and timeout paths (details in the matrix). bun 1.3.5 missing-binary and hang cases used a restricted PATH and a stub.
+- **Not tested:** a real OpenCode session; third-party guide config formats.
+- **Filed:** no public issue or PR.
+
 ## 2026-12-28 (23:00 fire) -- coding-agent guides name flags that do not exist (#1848)
 
 - **Delta:** `origin/main` `aa1b0e61` and crates.io `1.5.0` unchanged. Heads of #1390, #1598, #1738, #1754 unchanged. No rerun of old rows.
