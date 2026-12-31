@@ -3,6 +3,17 @@
 > One-line-per-night journal maintained by the **caro-integrator** agent.
 > Newest entries on top. Append, don't overwrite.
 
+## 2026-12-30 (23:00 local fire) — guardian doc ahead of the released binary (#1851)
+
+- **Inputs:** crates.io 1.5.0 = installed; `origin/main` aa1b0e61. Heads of #1390, #1598, #1624, #1648, #1738, #1754 unchanged. Unchanged rows not rerun.
+- **PASS:** `caro guard` denies `rm -rf /` (published 1.5.0, macOS 26.5.1 arm64).
+- **FAIL:** `docs/GUARDIAN_AGENT.md`: `guard test/setup/audit` exit 2, no protected-path `ask`, no JSON risk level. Filed #1851 (P1).
+- **FAIL:** JSON intent block returns `blocked_reason: null`, exit 0. Added 1.5.0 evidence to #915.
+- **No PR:** hold on new PRs (12-28).
+- **Next pass should:** check #1851, #915 and release state before any rerun.
+
+---
+
 ## 2026-12-29 (23:00 local fire) — OpenCode guard plugin run for the first time
 
 - **Inputs:** crates.io 1.5.0 = installed; `origin/main` aa1b0e61; no merges since 2026-12-24. Unchanged rows not rerun.
