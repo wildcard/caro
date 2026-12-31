@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-30
+**Last updated**: 2026-12-31
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -119,6 +119,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-22 | PASS (aa1b0e6, debug build embedded-cpu 56s, BUILD_RC=0) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`ls -la`, rc 0, isolated HOME with telemetry.enabled=false in config). Fresh HOME hits the telemetry consent prompt (rc 101 with stdin closed); a piped `n` made it read the answer as the query (`What exactly should be deleted?`), a harness artifact. FLAKE-001 not triggered | [#1834](https://github.com/wildcard/caro/issues/1834) (new, static matcher `*.txt` for "count lines in all python files") |
 | 2026-12-23 | PASS | PASS (1.5.0) | PASS | PASS | PASS | Release build embedded-cpu rc 0; `--dry-run "list files in current directory"` gave `ls -la` (static matcher); isolated HOME, telemetry off; FLAKE-001 not triggered |
 | 2026-12-30 | PASS (aa1b0e6, debug build embedded-cpu 60s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 (isolated HOME, `</dev/null`) |
+| 2026-12-31 | PASS (aa1b0e6, release build embedded-cpu 1m 53s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`ls -la`, rc 0, `</dev/null`, isolated HOME, consent declined at EOF) | FLAKE-001 not triggered |
 
 ---
 
@@ -141,7 +142,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 11 | `caro ai --continue-session` shell widget | ai | 2026-12-10 | FAIL (same as 2026-10-19: `--once` with a benign prompt returns the deletion clarification "What exactly should be deleted?" and exits 1; no prompt exits 1 "no prompt provided") | #1760 (same symptom on aa1b0e6; matched, no comment), #1792, #1269 (CPU stub), #1671 |
 | 12 | `caro assess` system assessment | cli | N/A | N/A | (cmd disabled/commented-out since v1.1.0-beta.1; excluded from Slot C selection. The README claimed it until #1680 fixed #1677 on 2026-10-19) |
 | 13 | `caro suggest` command suggestions | cli | 2026-12-05 | FAIL (`--limit 0` prints "No suggestions found" and exits 1 even when the query matches; a default-limit query, empty query, nonsense query, and clap's rejection of a negative `--limit` all behave correctly) | [#1807](https://github.com/wildcard/caro/issues/1807) |
-| 14 | `caro config get/set/show/reset` | cli | 2026-11-30 | PASS | — (minor, not filed: the `safety bogus` error repeats its message; `config show` labels `telemetry.enabled` as `telemetry`) |
+| 14 | `caro config get/set/show/reset` | cli | 2026-12-31 | FAIL (2026-12-31 at aa1b0e6: all keys round-trip, per-key and full reset work, bad values for other keys rejected; `set shell <typo>` succeeds and stores `unknown` [#1854]; configured shell not applied to generation, comment on #788) | [#1854](https://github.com/wildcard/caro/issues/1854); [#788](https://github.com/wildcard/caro/issues/788); [#1771](https://github.com/wildcard/caro/issues/1771) |
 | 15 | `caro --output json` format correctness | cli | 2026-12-13 | PASS at aa1b0e6 (JSON parses with jq; `dry_run:true` set; an invalid value is silently accepted, same as #1726) | [#1726](https://github.com/wildcard/caro/issues/1726); --dry-run --output json shows the dry_run:true field (Slot B via fix(cli) #1532) |
 | 16 | `caro --output yaml` format correctness | cli | 2026-12-14 | PASS at aa1b0e6 (YAML parses with PyYAML; 21 keys, same key set as `--output json`; `dry_run: true`) | — |
 | 17 | `caro completion bash/zsh/fish` | shell-integration | 2026-12-11 | FAIL (reproduced on aa1b0e6: an unknown shell prints the bash script and exits 0; bash, zsh and fish PASS; no-arg exits 2) | [#1750](https://github.com/wildcard/caro/issues/1750) |
@@ -249,6 +250,7 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 | [#1836](https://github.com/wildcard/caro/issues/1836) | `caro do <unknown> --dry-run` exit code (job dispatch fallback) | cli | 2026-12-23 | open |
 | [#1845](https://github.com/wildcard/caro/issues/1845) | `caro run` / `export` ignore `intent_hash` after a task edit | cli | 2026-12-28 | open |
 | [#1850](https://github.com/wildcard/caro/issues/1850) | Static matcher 50MB pattern has no word boundary and shadows the 500MB pattern | cli | 2026-12-30 | open |
+| [#1854](https://github.com/wildcard/caro/issues/1854) | `caro config set shell` accepts any value and stores `unknown` | cli | 2026-12-31 | open |
 
 ---
 
@@ -290,3 +292,4 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 - **2026-12-29**: exercised #34 (PASS); filed #1849 (PreCompact hook, P3). Next Slot C candidate: #2 (`caro -p ... --dry-run`), then #14, #32, #36 (all 2026-11-30, lowest # first). #20 (Ollama) stays untestable (binary absent).
 
 - **2026-12-30**: exercised #2 (FAIL, new #1850). Next Slot C candidate: #14 (`config get/set/show/reset`), then #32 and #36 (all 2026-11-30, lowest # first). #20 (Ollama) stays untestable (binary absent).
+- **2026-12-31**: exercised #14 (FAIL, new #1854). Next Slot C candidate: #32, then #36 (both 2026-11-30, lowest # first). #20 (Ollama) stays untestable (binary absent).
