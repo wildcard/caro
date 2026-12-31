@@ -1,7 +1,9 @@
-last_run: 2026-12-30
-highest_issue_seen: 1850
-note_cursor: max non-PR issue number is 1850 (created 2026-12-30T14:12:28Z). Run 2026-12-30 triaged #1850 above prior cursor 1849.
+last_run: 2026-12-31
+highest_issue_seen: 1854
+note_cursor: max non-PR issue number is 1854 (created 2026-12-31T14:12:11Z). Run 2026-12-31 triaged #1851 and #1854 above prior cursor 1850 (1852, 1853 are PRs).
 triaged:
+- #1851 | High, Bug (docs, safety) | GUARDIAN_AGENT.md (linked at README.md:106) describes guard features listed only under CHANGELOG [Unreleased] (setup, test, audit, file tools). Released-binary behavior is from the issue, not re-run. Duplicate evidence: none (fp, "GUARDIAN_AGENT", "guard unreleased" matched only itself; related #1697, #1118). Validator skipped (bug label added after open); no awaiting-response; no template headings, so a body edit would likely flag it; watch. Owner next: docs/guard owner.
+- #1854 | Low, Bug | `config set shell <typo>` stores "unknown", exit 0. Confirmed in source (src/models/mod.rs from_str returns Ok(Unknown); src/main.rs "shell" arm). Not run. Template headings and numbered steps present; validator passed (comment 8256266074). Duplicate evidence: none (fp, "config set shell", "ShellType Unknown"; related #788, #1750). No PR found. Owner next: CLI config owner.
 - #1850 | Medium, Bug | static matcher turns "larger than 500MB" (150MB, 250MB, 50GB) into -size +50M. Source check at aa1b0e6: size regex at src/backends/static_matcher.rs Pattern 8 has no word boundary after 50; binary not run by triage. Validator passed (comment 8223580858); exact headings and numbered steps present. No duplicate (searched fp, "-size", "50M", "larger than MB"; related #1797, #1117). Draft PR #1663 (mergeable) has a test that rejects +50M for 500MB; it declines, and whether +500M is then produced is not verified. Body also reports "large files over 2GB" -> +100M (Pattern 44), tracked only inside #1850. Owner next: static matcher owner.
 - #1838 note 2026-12-30: owner comment 8197068686 (2026-12-29T19:20:32Z) accepts adding a partial-output regression; homepage/README path stays tracked there. Label unchanged.
 - #1848 | High, Bug (docs/integration) | 13 guides in docs/coding-agents use --validate, a flag the CLI lacks, as the pre-run safety check (13 files confirmed by grep at aa1b0e6; exit 2 is from the issue, not re-run). Duplicate evidence: none (fp matched only itself; searched flag name and title; related #1597, #1723, open PR #1390 edits 10 of the same guides). Validator skipped (no run result; no awaiting-response). Body has a Reproduction console block and version/OS, no template headings or numbered steps, so a body edit would likely flag it; watch. Owner next: docs/coding-agents owner.
@@ -21,17 +23,20 @@ triaged:
 - #1815 | Medium priority, Bug (CI) | "ci: Modulization Cadence fails: claude-code-action needs id-token: write". Unchanged since 2026-12-08. Still has needs-triage (owner action).
 - #1811 | Low priority, Bug (CI) | "ci: Lock Old Threads fails on invalid process-only: 100". Unchanged since 2026-12-07. Related PR #1813 (open).
 verified:
+- #1797 | re-checked 2026-12-31: unchanged since 2026-12-01, no awaiting-response.
 - #1797 | re-checked 2026-12-28: unchanged since 2026-12-01, both headings present, no awaiting-response.
 - #1797 | re-checked 2026-12-27: state open, labels bug, documentation, enhancement, safety, backend, platform/linux, P2, qa (no awaiting-response). Both exact headings present (### Exact Command line 19, ### Steps to Reproduce line 23). Last bot comment is "Bug Report Validated" (2026-12-01). Clean. Reporter not re-asked.
 resolved_mismatches:
 - #792 | VALIDATOR_MISMATCH cleared 2026-12-22 (bug and awaiting-response labels gone). Remaining gap: needs-triage on an epic (owner action).
 mismatches:
+- (re-checked 2026-12-31: #1843 and #1838 updated_at unchanged, still no matching headings, awaiting-response still set on both)
 - (re-checked 2026-12-30: #1843 unchanged since 2026-12-27; #1838 body still has no ### headings; awaiting-response still set on both)
 - (re-checked 2026-12-29: #1843 unchanged; #1838 has a new external comment 8181628280 (2026-12-29T09:55:53Z) asking the #1812 test to cover partial output before a failed download, on the README and homepage forms; awaiting-response still set on both)
 - (re-checked 2026-12-28: #1843 and #1838 unchanged, awaiting-response still set)
 - #1843 | VALIDATOR_MISMATCH (opened 2026-12-27). Awaiting-response is set. Issue https://github.com/wildcard/caro/issues/1843 ; bot comment https://github.com/wildcard/caro/issues/1843#issuecomment-8113739029 (2026-12-27T06:21:30Z) lists "Missing exact command" and "Missing reproduction steps". Reason: the install command and the full caro command with output are in code blocks under "## Evidence", not under ### Exact Command, so the command is present. Version, OS/arch, backend and actual-vs-given model table are present. Real gap: no numbered steps, no Rust version, OS version or shell; the stub is described but its code is not included. Do not re-ask the reporter for the command. Owner decides on the label.
 - #1838 | VALIDATOR_MISMATCH (opened 2026-12-24, still open 2026-12-27, issue unchanged since 2026-12-23T20:26:05Z). Awaiting-response is set. Bot comment https://github.com/wildcard/caro/issues/1838#issuecomment-8007627848 (2026-12-23T20:26:05Z) lists "Missing exact command" and "Missing reproduction steps". Reason: bug-report-validation.yml extracts only the exact ### Exact Command and ### Steps to Reproduce headings (extractField). The body has the command in a bash block under "**To reproduce**" and Expected/Actual under bold labels. Both are present under different headings, so the validator's "missing" finding does not match the body. Real gap that remains: no numbered reproduction steps, and the template fields (version, Rust, OS, backend, shell, reproducibility) are absent, which the validator does not check. Do not ask the reporter to re-submit. Owner decides: clear awaiting-response and fix the heading match (draft PR #1832 at c5b852d8 does NOT fix this: its body says validation rules are unchanged), or post one reviewed request for numbered steps.
 gaps:
+- 2026-12-31: #1851 and #1854 not run against a binary. awaiting-response backlog still not swept. No labels, issues, comments or PRs changed.
 - 2026-12-29: #794 also carries awaiting-response from 2026-03-26 (command named in body, no template headings); not validated, part of the backlog sweep. Open draft PR #1847 addresses #794.
 - gh auth status reports GH_TOKEN invalid, but gh api REST reads succeed and were used for all lookups (2026-12-25).
 - gh api search requires is:issue or is:pr in q (HTTP 422 otherwise). Use it in every search.
