@@ -111,6 +111,7 @@ Document flaky behaviours observed during QA runs. A flake observed 3+ times in 
 **Note**: The `caro ai --once` variant of this flake is separately tracked as open issue #1440 (no download timeout) + #1179 (no static fallback) + #1408 (no init feedback). In the main `caro -p` path, the static matcher handles common commands without LLM, so FLAKE-001 surfaces only for queries that need LLM.
 
 ---
+- 2026-12-31: not triggered — `--dry-run` gave `ls -la`, rc 0.
 - 2026-12-26: `--dry-run` printed no output for 180 s and was killed by `timeout` (rc 124). No model cached. Possible regression of closed #1440 (comment posted, left closed for triage).
 
 ### FLAKE-002: `caro ai --once` silent hang when no model available
