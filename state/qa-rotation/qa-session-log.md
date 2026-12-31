@@ -4246,3 +4246,13 @@ After committing the partial-pass log above, I rebuilt with default features (`c
 - **Noted, not filed**: `find large files over 2GB` gives `+100M` (recorded in #1850). `show disk usage of /var/log` gives `df -h` (path dropped, #1797 class). `caro list files` is existing #1550.
 - **Flakes**: none observed.
 - **Next Slot C candidate**: #14 (last tested 2026-11-30).
+
+## 2026-12-31 (caro-qa-agent, scheduled daily rotation)
+
+- **Preflight**: checkout at `aa1b0e6` (= `origin/main`); `cargo`, `gh`, `jq`, `bin/routine-status` present. `shellcheck` absent (not used here).
+- **State**: all four `qa-*` files restored with `state get qa-rotation <file>` (rc 0 each).
+- **Slot A (PASS)**: release build `embedded-cpu` 1m 53s. `--version` rc 0 (`caro 1.5.0 (aa1b0e6 2026-11-02)`). `--help` rc 0. `doctor` rc 0. `--dry-run "list files in current directory"` gave `ls -la`, rc 0 (isolated HOME, `</dev/null`).
+- **Slot B (none)**: newest merge is #1740 (2026-11-02).
+- **Slot C #14 (FAIL)**: filed [#1854](https://github.com/wildcard/caro/issues/1854), P3: `config set shell <typo>` reports success. Validator accepted it. Commented on #788: configured shell is not applied (`--dry-run` says Bash with `shell = fish`). Malformed config is left untouched. Config `safety` ignored is already #1771.
+- **Flakes**: none observed.
+- **Next Slot C candidate**: #32 (last tested 2026-11-30).
