@@ -108,6 +108,7 @@ Active bugs filed by caro-qa-agent requiring investigation and fixes.
 | [#1806](https://github.com/wildcard/caro/issues/1806) | P2 | cli | `caro check <file>` always uses the plain task-file grammar (`src/caroml/mod.rs:51-54`), even on a `Carofile`/`Carofile.caro`; a Carofile with valid `USE`/`JOB`/`RUN` that `caro jobs` parses and runs fine fails `check` with "unknown keyword `USE`" | open | 2026-12-03 |
 | [#1807](https://github.com/wildcard/caro/issues/1807) | P3 | cli | `caro suggest <query> --limit 0` prints "No suggestions found for '<query>'" and exits 1 even when the query has real matches (`src/completion/suggest.rs:268` truncates to 0 before `src/main.rs:3362-3367` can tell "no match" apart from "caller asked for zero") | open | 2026-12-05 |
 | [#1836](https://github.com/wildcard/caro/issues/1836) | P2 | cli | `caro do <unknown> --dry-run` exits 0 with a plan; real run exits 1 | open | 2026-12-23 |
+| [#1854](https://github.com/wildcard/caro/issues/1854) | P3 | cli | `caro config set shell <typo>` reports success and stores `unknown` (`ShellType::from_str` returns `Ok(Unknown)`) | open | 2026-12-31 |
 
 ---
 
