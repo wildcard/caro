@@ -535,3 +535,11 @@ to the `posts` array in `website/src/pages/blog/index.astro`.
 **Status:** claimed-by sweep/2026-10-29-BW-100 (#1737)
 **Needs human?:** no
 **Next step:** merge the sweep PR (clap `value_parser = ["static", "embedded"]`, so help and accepted values share one list).
+
+### BW-101: static matcher drops the file type and folder from a PDF search
+
+**Found:** 2027-01-01, monthly demo drift check
+**Issue:** #1662. A PDF search in Downloads with a size limit loses the PDF filter and the folder. A question about port 3000 gets an answer for port 8080.
+**Status:** open
+**Needs human?:** no
+**Next step:** make the static matcher keep the file type, folder and port, or fall through to the model.

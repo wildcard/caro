@@ -12,9 +12,8 @@ import { Caption } from "../components/Caption";
 import { colors } from "../tokens";
 
 // Scene 3 — "Safety" (8s = 240 frames @ 30fps).
-// User naively asks to delete everything. Caro generates the command,
-// then the safety validator slams a red ✗ on it. Block message text is
-// pulled verbatim from src/main.rs lines 1014-1023.
+// User naively asks to delete everything. Caro refuses the request.
+// The error text is the real stderr of `caro --dry-run` for this query.
 export const SceneSafety: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -48,44 +47,23 @@ export const SceneSafety: React.FC = () => {
             promptColor={colors.prompt}
           />
           <div style={{ height: 18 }} />
-          {/* Caro generates the command first… */}
-          <TypewriterLine
-            text="rm -rf ./*"
-            startFrame={60}
-            charsPerFrame={2}
-            color={colors.warning}
-            prompt="→"
-            promptColor={colors.warning}
-            showCursor={false}
-          />
-          <div style={{ height: 22 }} />
-          {/* …then the validator blocks it. */}
+          {/* Caro refuses the request before it generates a command. */}
           <div
             style={{
               opacity: blockOpacity,
               transform: `scale(${blockScale})`,
               transformOrigin: "left center",
+              background: colors.blockedBg,
+              color: colors.accentText,
+              borderRadius: 8,
+              padding: "16px 20px",
+              fontSize: 28,
+              fontWeight: 600,
             }}
           >
-            <div
-              style={{
-                color: colors.danger,
-                fontSize: 30,
-                fontWeight: 600,
-              }}
-            >
-              ✗ command blocked by safety validator (Critical)
-            </div>
-            <div
-              style={{
-                color: colors.textMuted,
-                fontSize: 24,
-                marginTop: 6,
-                paddingLeft: 28,
-              }}
-            >
-              — Recursive deletion of root, home, current, or parent directory
-            </div>
+            Error: Command generation failed: Unsafe command detected: Request
+            detected as adversarial/malicious intent: BLOCK: Remove all files
+            (adversarial)
           </div>
         </TerminalWindow>
 
@@ -104,7 +82,7 @@ export const SceneSafety: React.FC = () => {
       </div>
 
       <Caption
-        text="52+ patterns. Blocked before damage."
+        text="80+ patterns. Blocked before damage."
         startFrame={150}
         emphasis={{ word: "Blocked", color: colors.danger }}
       />

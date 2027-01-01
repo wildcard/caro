@@ -17,8 +17,8 @@ type Query = {
 
 const QUERIES: Query[] = [
   {
-    prompt: 'caro "find all PDF files larger than 10MB in Downloads"',
-    output: 'find ~/Downloads -name "*.pdf" -size +10M -ls',
+    prompt: 'caro "list all files larger than 10MB"',
+    output: 'find . -type f -size +10M',
     badge: "0.3s · 100% local",
   },
   {
@@ -27,8 +27,8 @@ const QUERIES: Query[] = [
     badge: "0.4s · 100% local",
   },
   {
-    prompt: 'caro "find all errors in application logs"',
-    output: "grep ERROR logs/app.log",
+    prompt: 'caro "Check which process is using port 8080"',
+    output: "lsof -i :8080",
     badge: "0.2s · 100% local",
   },
 ];
@@ -88,9 +88,9 @@ const QueryFrame: React.FC<{ query: Query }> = ({ query }) => {
           text={query.output}
           startFrame={70}
           charsPerFrame={1}
-          color={colors.accent}
+          color={colors.highlight}
           prompt="→"
-          promptColor={colors.accent}
+          promptColor={colors.highlight}
           showCursor={false}
         />
         <div style={{ height: 22 }} />
