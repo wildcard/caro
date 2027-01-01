@@ -1,6 +1,6 @@
 # QA Coverage Matrix
 
-**Last updated**: 2026-12-31
+**Last updated**: 2027-01-01
 
 This file drives Slot C surface selection. Pick the row with the oldest 'Last tested' value (treat 'never' as oldest). Tie-break by lowest surface # (see Notes for exceptions).
 
@@ -120,6 +120,7 @@ One row per pass. Update 'Last tested' column after every Slot A run.
 | 2026-12-23 | PASS | PASS (1.5.0) | PASS | PASS | PASS | Release build embedded-cpu rc 0; `--dry-run "list files in current directory"` gave `ls -la` (static matcher); isolated HOME, telemetry off; FLAKE-001 not triggered |
 | 2026-12-30 | PASS (aa1b0e6, debug build embedded-cpu 60s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0 (isolated HOME, `</dev/null`) |
 | 2026-12-31 | PASS (aa1b0e6, release build embedded-cpu 1m 53s) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS (118 lines) | PASS (rc 0; no model, Ollama absent) | PASS (`ls -la`, rc 0, `</dev/null`, isolated HOME, consent declined at EOF) | FLAKE-001 not triggered |
+| 2027-01-01 | PASS (aa1b0e6, debug build embedded-cpu) | PASS (1.5.0 aa1b0e6 2026-11-02) | PASS | PASS (rc 0; no model, Ollama absent) | PASS | `--dry-run` for "list files in current directory" gave `ls -la`, rc 0, isolated HOME, `</dev/null` |
 
 ---
 
@@ -160,7 +161,7 @@ Slot C selects from this table. Update 'Last tested', 'Result', and 'Linked issu
 | 29 | `caro --safety strict/moderate/permissive` modes | safety | 2026-12-18 | INCONCLUSIVE (2026-12-18: the flag is accepted for all three levels, but the medium-risk prompt "recursively delete the build directory" returns the CPU-stub clarification "What exactly should be deleted?" at every level, so the levels cannot be told apart; `config set safety strict` is also masked by the stub. An invalid `--safety bogus` exits 0 with no error, the same symptom as before. Earlier 2026-11-18: config value ignored; invalid flag silently Moderate) | [#1771](https://github.com/wildcard/caro/issues/1771) (open, matched, no new evidence so no comment); blocked by [#1269](https://github.com/wildcard/caro/issues/1269) |
 | 30 | `caro --verbose` timing output | cli | 2026-12-08 | PASS | — (text and `--output json` debug/timing fields both correct across two differently-worded static-matcher prompts; `executed:true` alongside `dry_run:true` is documented intentional behavior, not a bug — `src/cli/mod.rs:79-86`) |
 | 31 | i18n website locale smoke (curl /es/, /fr/, /ja/) | i18n | 2026-12-17 | PASS (2026-12-17: /, /es/, /fr/, /ja/ all 200; html lang es/fr/ja and localized titles correct; earlier: /es/ needed a retry on 2026-10-20, FLAKE-003) | — |
-| 32 | `caro doctor` advisory content accuracy | cli | 2026-11-30 | PASS | — |
+| 32 | `caro doctor` advisory content accuracy | cli | 2027-01-01 | FAIL (2027-01-01 at aa1b0e6: without `remote-backends`, a serving Ollama is reported "installed but not running"; control build with the feature reports running [#1856]) | [#1856](https://github.com/wildcard/caro/issues/1856); [#1282](https://github.com/wildcard/caro/issues/1282) |
 | 33 | `caro ai` decision gates (clarification, Jev gap, constrained decoding) (#1459) | ai | 2026-12-27 | FAIL (known, unchanged at aa1b0e6: `ai --once` prints a clarification as `Error: backend error: …`, exit 1. Main path PASS: plain, JSON and YAML give the typed question, exit 0. `clarification_gate_contract` 2/2 and 58 gate lib tests PASS) | [#1792](https://github.com/wildcard/caro/issues/1792) (open, matched, no new evidence); question text is the CPU stub [#1269](https://github.com/wildcard/caro/issues/1269) |
 | 34 | Executor timeout / guard hooks / loop budget enforcement (#1470) | cli | 2026-12-29 | PASS (executor lib tests 16/16, e2e_guard 28/28, four harness tests, live guard and main-commit hook checks at aa1b0e6). Side finding in the PreCompact continuity hook | [#1849](https://github.com/wildcard/caro/issues/1849) |
 | 35 | `caro export` platform runbook writer (new in v1.5.0) | cli | 2026-12-28 | FAIL (2026-12-28 at aa1b0e6: after a `DO` line edit, `export` and `run --dry-run` use the old lock with no warning; `why` says HardRegen. No-lock, unknown task/platform, no-variant and directory `-o` errors OK; `-o` with a new parent dir OK) | [#1845](https://github.com/wildcard/caro/issues/1845) (new, P2); [#1777](https://github.com/wildcard/caro/issues/1777), [#1778](https://github.com/wildcard/caro/issues/1778), [#1784](https://github.com/wildcard/caro/issues/1784) |
@@ -293,3 +294,4 @@ When a filed issue reveals a new surface gap, add it here so Slot C tracks it in
 
 - **2026-12-30**: exercised #2 (FAIL, new #1850). Next Slot C candidate: #14 (`config get/set/show/reset`), then #32 and #36 (all 2026-11-30, lowest # first). #20 (Ollama) stays untestable (binary absent).
 - **2026-12-31**: exercised #14 (FAIL, new #1854). Next Slot C candidate: #32, then #36 (both 2026-11-30, lowest # first). #20 (Ollama) stays untestable (binary absent).
+- **2027-01-01**: exercised #32 (FAIL, #1856). Next Slot C candidate: #36 (`caro guard test / setup`, last tested 2026-11-30, PARTIAL). #20 (Ollama) stays untestable for real inference (binary absent).
