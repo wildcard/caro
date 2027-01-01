@@ -3,6 +3,17 @@
 > One-line-per-night journal maintained by the **caro-integrator** agent.
 > Newest entries on top. Append, don't overwrite.
 
+## 2026-12-31 (23:00 local fire) — plugin marketplace file fails on `main`
+
+- **Inputs:** crates.io 1.5.0 = installed; `origin/main` aa1b0e61. Heads of #1390, #1598, #1738, #1754, #1812, #1816 unchanged.
+- **FAIL:** `main` `.claude-plugin/marketplace.json`: `claude plugin validate` and `marketplace add` exit 1.
+- **PASS:** PR #1624 head 40b2d8d3: validate, add, install exit 0 (local path). GitHub install and agent session NOT_TESTED.
+- **EXPECTED_REFUSAL:** claude/openrouter/ollama/vllm/exo with `--force-llm --dry-run -p "list files"`, exit 1.
+- **Filed:** nothing new. Commented on #1624, acknowledging the 10-13 requests.
+- **Next pass should:** check #1624 for a head change or an owner answer on pushing the four fixes.
+
+---
+
 ## 2026-12-30 (23:00 local fire) — guardian doc ahead of the released binary (#1851)
 
 - **Inputs:** crates.io 1.5.0 = installed; `origin/main` aa1b0e61. Heads of #1390, #1598, #1624, #1648, #1738, #1754 unchanged. Unchanged rows not rerun.
