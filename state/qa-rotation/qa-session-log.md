@@ -4256,3 +4256,14 @@ After committing the partial-pass log above, I rebuilt with default features (`c
 - **Slot C #14 (FAIL)**: filed [#1854](https://github.com/wildcard/caro/issues/1854), P3: `config set shell <typo>` reports success. Validator accepted it. Commented on #788: configured shell is not applied (`--dry-run` says Bash with `shell = fish`). Malformed config is left untouched. Config `safety` ignored is already #1771.
 - **Flakes**: none observed.
 - **Next Slot C candidate**: #32 (last tested 2026-11-30).
+
+## 2027-01-01 (caro-qa-agent, scheduled daily rotation)
+
+- **Preflight**: checkout at `aa1b0e6` (= `origin/main`); `cargo`, `gh`, `python3`, `bin/routine-status` present; REST reads, search and issue create work. `shellcheck` absent (not used here).
+- **State**: all four `qa-*` files restored with `state get qa-rotation <file>` (rc 0 each).
+- **Slot A (PASS)**: debug build `embedded-cpu` 59 s. `--version` rc 0 (`caro 1.5.0 (aa1b0e6 2026-11-02)`). `--help` rc 0 (118 lines). `doctor` rc 0 (no model, Ollama absent). `--dry-run "list files in current directory"` gave `ls -la`, rc 0 (isolated HOME, `</dev/null`).
+- **Slot B (none)**: no PR merged after 2026-11-02T07:05Z in the 50 most recently updated closed PRs.
+- **Slot C #32 `caro doctor` (FAIL, new)**: [#1856](https://github.com/wildcard/caro/issues/1856), P2. Stand-in `ollama` script plus local server on 11434: build without `remote-backends` says "installed but not running"; build with it says running. Validator accepted the report.
+- **Noted, not filed**: `doctor` shows `Ubuntu 24.4.0` on Ubuntu 24.04.5. The Hugging Face check opens a direct TCP connection and ignores the proxy it reports (read in source; no false result seen).
+- **Flakes**: none observed.
+- **Next Slot C candidate**: #36 (last tested 2026-11-30).
