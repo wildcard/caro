@@ -44,18 +44,21 @@ These are caro-specific and not covered by `remotion-best-practices`.
 | Token | Hex | Use |
 |---|---|---|
 | `bgDeep` | `#0a0a0f` | Composition background |
-| `bgTerminal` | `#1a1a2e` | Terminal window body |
-| `bgChrome` | `#16161c` | Terminal title bar |
-| `borderSubtle` | `#1e1e24` | Window border |
-| `accent` | `#ff8c42` | Caro suggestions, primary CTA |
-| `accentDark` | `#ff6b35` | Hover states, secondary brand |
-| `prompt` | `#4ec9b0` | Shell prompt `$` |
-| `command` | `#9cdcfe` | Typed command text |
+| `bgTerminal` | `#4f4f4f` | Terminal window body |
+| `bgChrome` | `#3a3a3a` | Terminal title bar |
+| `borderSubtle` | `#3a3a3a` | Window border |
+| `accent` | `#ef3333` | Caption emphasis, primary CTA |
+| `highlight` | `#fcfc62` | Caro suggestions in the terminal |
+| `accentText` | `#c02020` | Refusal text |
+| `blockedBg` | `#faf8ec` | Refusal box |
+| `accentDark` | `#e63636` | Hover states, secondary brand |
+| `prompt` | `#fcfc62` | Shell prompt `$` |
+| `command` | `#f4f1df` | Typed command text |
 | `success` | `#22c55e` | Safe / passed indicator |
-| `danger` | `#ef4444` | Blocked / error indicator |
+| `danger` | `#dc2626` | Blocked / error indicator |
 | `warning` | `#f59e0b` | High-risk warning |
-| `textPrimary` | `#e0e0e0` | Body text on dark bg |
-| `textMuted` | `#a0a0a0` | Captions, secondary text |
+| `textPrimary` | `#f4f1df` | Body text on dark bg |
+| `textMuted` | `#c9c7c1` | Captions, secondary text |
 
 Mirror these in `demos/remotion-video/src/tokens.ts`. Do **not** import
 the website CSS — the Remotion build is isolated.
@@ -76,7 +79,7 @@ macOS traffic-light dots:
 | Minimize | `#ffbd2e` |
 | Maximize | `#27c93f` |
 
-Title bar background `#16161c`, 12px padding, dot diameter 12px, gap 8px.
+Title bar background `#3a3a3a`, 12px padding, dot diameter 12px, gap 8px.
 
 ### Authenticity rules
 
@@ -123,14 +126,14 @@ Total duration: 900 frames @ 30fps = **30 seconds**.
 |---|---|---|---|---|---|
 | 1 | ScenePain | 0–119 | 4s | "Forgot the syntax. Again." | Cursor blinks; `# how do I find...` types in then trails off |
 | 2 | SceneQueries | 120–539 | 14s | Per-query badge: `0.3s · 100% local` | 3 caro queries from test-cases.yaml render back-to-back, ~4.5s each |
-| 3 | SceneSafety | 540–779 | 8s | "52+ patterns. Blocked before damage." | `caro "delete everything in the current directory"` → red `✗ command blocked by safety validator (Critical)` |
+| 3 | SceneSafety | 540–779 | 8s | "80+ patterns. Blocked before damage." | `caro "delete everything in the current directory"` → refusal `Error: Command generation failed: Unsafe command detected: … BLOCK: Remove all files (adversarial)` |
 | 4 | SceneCloser | 780–899 | 4s | "Local. Private. No API key." | Logo + `cargo install caro` install line |
 
 Scene 2 queries (verified against `.claude/beta-testing/test-cases.yaml`):
 
-1. `caro "find all PDF files larger than 10MB in Downloads"` → `find ~/Downloads -name "*.pdf" -size +10M -ls`
+1. `caro "list all files larger than 10MB"` → `find . -type f -size +10M`
 2. `caro "find python files modified last week"` → `find . -name "*.py" -type f -mtime -7`
-3. `caro "find all errors in application logs"` → `grep ERROR logs/app.log`
+3. `caro "Check which process is using port 8080"` → `lsof -i :8080`
 
 ## Build Workflow
 
@@ -228,7 +231,7 @@ is the source of truth. It records:
 | `website/src/components/landing/LPDemo.astro` | Terminal chrome design | All scenes |
 | `src/main.rs` (lines ~1014–1023) | CLI block-message string | Scene 3 |
 | `.claude/beta-testing/test-cases.yaml` | Verified caro queries + outputs | Scene 2 |
-| `src/safety/patterns.rs` | Pattern count (currently 52) | Scene 3 caption |
+| `src/safety/patterns.rs` | Pattern count (currently 80) | Scene 3 caption |
 | `homebrew-tap/README.md` | Install command | Scene 4 |
 | `install.sh` | Curl-pipe install | Scene 4 |
 

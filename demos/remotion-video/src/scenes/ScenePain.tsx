@@ -25,7 +25,7 @@ export const ScenePain: React.FC = () => {
         </div>
         {/* User starts to write a comment to themselves and gives up. */}
         <TypewriterLine
-          text="# how do I find all the PDFs over 10 megabytes again..."
+          text="# how do I find all the files over 10 megabytes again..."
           startFrame={10}
           charsPerFrame={2}
           color={colors.textMuted}
