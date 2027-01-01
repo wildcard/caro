@@ -150,3 +150,7 @@ Active bugs filed by caro-qa-agent requiring investigation and fixes.
 
 - **BUG-001**: Search highlight double-counting with global regex — Fixed 2026-01-02
 - [#1044](https://github.com/wildcard/caro/issues/1044) — CLAUDE.md version banner drift — Closed as duplicate of #1098 (2026-10-09 confirmed closed)
+
+## 2027-01-01
+
+- [#1856](https://github.com/wildcard/caro/issues/1856) (P2, open): `doctor` reports a running Ollama as not running in builds without `remote-backends`. `fp:qa-rotation/doctor-ollama-false-not-running`.
