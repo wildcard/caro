@@ -471,3 +471,4 @@
   - #932 — native-backend nightly validation harness
   - #933 — long-tail tool copy-paste snippets (umbrella)
 - **Next:** first scheduled cron firing at 23:00 local. The agent will pick up the topmost unblocked queue row — likely "validate the 6 native backends" since none have a real `last-validated` date.
+- **2027-01-01 (nightly):** No change in crates.io 1.5.0 or main aa1b0e61. One new check: published `caro doctor` on macOS with real Ollama 0.40.26 says "not running" (FAIL); commented on #1856. #1754 head 66bafe7d and #1624 head 40b2d8d3 unchanged. No PR (hold, #1723).
